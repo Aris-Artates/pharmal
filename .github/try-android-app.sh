@@ -24,8 +24,9 @@ expect() {
     sleep 1
   done
   picture failed
+  adb logcat -d > screenshots/log.txt
   echo "Never saw: $1"
-  adb logcat -d -s AndroidRuntime ReactNativeJS chromium | tail -60
+  adb logcat -d -s AndroidRuntime:E ReactNativeJS chromium | tail -60
   exit 1
 }
 
@@ -37,11 +38,21 @@ tap() {
   adb shell input tap $(((left + right) / 2)) $(((top + bottom) / 2))
 }
 
+# A fresh emulator is busy, and its own programs can freeze. This keeps Android's message about that off the app.
+# An app that freezes is then closed, so if it is this one, the check still fails.
+adb shell settings put global hide_error_dialogs 1
+
 adb shell cmd uimode night yes # the app stays light, so a phone in dark mode is the harder case
 adb install "$1"
 adb shell am start -W -n "$app/.MainActivity"
 expect 'Find a medicine near Manila'
 picture 1-search
+
+# The app is light, so the clock and the battery on top of it have to be dark.
+if ! adb shell dumpsys window "$app" | grep 'apr=.*LIGHT_STATUS_BARS'; then
+  echo 'The clock and the battery are white on a light screen'
+  exit 1
+fi
 
 # A link to a medicine opens in the app.
 adb shell am start -W -a android.intent.action.VIEW -d pharmal://medicine/paracetamol-500-mg-tablet "$app"
