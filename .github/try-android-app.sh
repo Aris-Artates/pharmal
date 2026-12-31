@@ -37,6 +37,7 @@ tap() {
   adb shell input tap $(((left + right) / 2)) $(((top + bottom) / 2))
 }
 
+adb shell cmd uimode night yes # the app stays light, so a phone in dark mode is the harder case
 adb install "$1"
 adb shell am start -W -n "$app/.MainActivity"
 expect 'Find a medicine near Manila'
