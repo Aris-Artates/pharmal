@@ -9,13 +9,8 @@ export function QrCode({ text, label, className }: { text: string; label: string
     for (let x = 0; x < size; x++) if (modules.get(y, x)) path += `M${x} ${y}h1v1h-1z`;
   }
   return (
-    // Scanners need an empty edge around the code.
-    <svg
-      viewBox={`-3 -3 ${size + 6} ${size + 6}`}
-      role="img"
-      aria-label={label}
-      className={`bg-green-tint ${className}`}
-    >
+    // Scanners need an empty edge around the code, so leave some.
+    <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label={label} className={className}>
       <path d={path} className="fill-ink" shapeRendering="crispEdges" />
     </svg>
   );

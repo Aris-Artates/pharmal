@@ -45,6 +45,33 @@ test('fits the screen and reads well', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 });
 
+// A browser without toolbars, such as Zen, gives the page a window as tall as the screen.
+for (const [width, height] of [
+  [1920, 1080],
+  [2560, 1440],
+  [1280, 1000],
+  [1366, 650],
+  [3440, 1440],
+] as const) {
+  test(`fills a window of ${width} by ${height} with the first section`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto('');
+    const bottomOf = (selector: string) =>
+      page.locator(selector).evaluate((element) => Math.round(element.getBoundingClientRect().bottom));
+    expect(await bottomOf('.hero')).toBe(height);
+    expect(await bottomOf('.hero a >> text=Download for Android')).toBe(height);
+    expect(await bottomOf('video')).toBe(height);
+
+    // And the headline has room.
+    const spare = await page.getByRole('heading', { level: 1 }).evaluate((h1) => {
+      const header = h1.previousElementSibling!.getBoundingClientRect();
+      return { sideways: h1.clientWidth - h1.scrollWidth, above: h1.getBoundingClientRect().top - header.bottom };
+    });
+    expect(spare.sideways).toBeGreaterThanOrEqual(0);
+    expect(spare.above).toBeGreaterThanOrEqual(0);
+  });
+}
+
 test('plays the film, and pauses it on request', async ({ page }) => {
   await page.goto('');
   const film = page.locator('video');

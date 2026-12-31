@@ -20,7 +20,7 @@ export function Film() {
   }, []);
 
   return (
-    <figure className="relative aspect-4/5 w-full max-w-[min(32rem,calc((min(100dvh,56rem)-7.5rem)*0.8))] overflow-hidden rounded-2xl bg-mango ring-10 ring-green-dark max-lg:max-w-md">
+    <figure className="relative aspect-4/5 w-full max-w-[34rem] lg:w-(--film) lg:max-w-none">
       <video
         ref={video}
         muted
@@ -37,17 +37,30 @@ export function Film() {
       >
         <source src={`${files}.mp4`} type="video/mp4" />
       </video>
+      {/* It sits in the film's caption. While the film waits for it, it is large, and all of the film works too. */}
       <button
         type="button"
         onClick={() => void (playing ? video.current?.pause() : video.current?.play())}
         aria-label={playing ? 'Pause' : 'Play'}
-        className={`absolute grid place-items-center rounded-full text-white hover:bg-ink ${
-          state === 'waiting' ? 'inset-0 m-auto size-22 bg-ink/90' : 'top-3 right-3 size-11 bg-ink/75'
+        className={`group absolute right-0 bottom-0 flex items-end justify-end -outline-offset-8 outline-mango ${
+          state === 'waiting' ? 'inset-0' : 'h-[13.63%] w-[14%]'
         }`}
       >
-        <svg viewBox="0 0 24 24" className="size-[45%] fill-current" aria-hidden>
-          <path d={playing ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5v14l11-7z'} />
-        </svg>
+        <span
+          className={`grid place-items-center ${
+            state === 'waiting'
+              ? 'h-[13.63%] w-[21%] bg-mango text-ink group-hover:bg-white'
+              : 'size-full text-white group-hover:text-mango'
+          }`}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            className={`fill-current ${state === 'waiting' ? 'w-[42%]' : 'w-[34%]'}`}
+            aria-hidden
+          >
+            <path d={playing ? 'M7 5h3.5v14H7zM13.5 5H17v14h-3.5z' : 'M8 5v14l11-7z'} />
+          </svg>
+        </span>
       </button>
     </figure>
   );

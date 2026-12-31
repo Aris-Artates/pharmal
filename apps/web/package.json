@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.1",
+    "@fontsource/passion-one": "^6.0.0",
     "@pharmal/contracts": "*",
     "@pharmal/demo": "*",
     "@pharmal/map": "*",

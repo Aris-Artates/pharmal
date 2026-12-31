@@ -1,0 +1,55 @@
+/* The landing page is built from panels that touch, and a few measures hold them together. On a wide window
+   they all grow with it, texts too, so the page keeps its proportions. */
+.landing {
+  /* From the edge of a panel to its text. */
+  --edge: max(1.25rem, 3.4vw);
+  /* The mat shows seven of its twelve capsules, so its zigzag turns exactly at both sides. */
+  --mat: max(3.75rem, 6.4vw);
+
+  --copy: max(1.125rem, 1.25vw);
+  --lead: max(1.25rem, 1.6vw);
+  /* The height of the blocks that are links. */
+  --band: max(5rem, 7vw);
+  --capsule: 5.5rem;
+  /* The headlines are sized by the panel they fill. */
+  --question: min(17vw, 8rem);
+  --price: min(22vw, 9rem);
+  --shout: min(18.6vw, 13rem);
+}
+@media (width >= 64rem) {
+  .landing {
+    --question: 6.9vw;
+    --capsule: 6.1vw;
+    --price: 7.4vw;
+    --shout: calc((100vw - 2 * var(--edge)) / 7.7);
+  }
+}
+
+.banig {
+  background: #07523a url('./banig.svg') 0 0 / calc(var(--mat) * 12 / 7);
+}
+
+/* The first section fills the window, whatever its shape. The film is as tall as the window until it would
+   take more than half of the width, and the headline is as large as the space next to it allows. */
+.hero {
+  --headline: calc((100vw - 2 * var(--edge)) / 5.7);
+}
+@media (width >= 64rem) {
+  .hero {
+    --height: max(100dvh, 34rem);
+    --film: min(var(--height) * 0.8, 50vw);
+    /* As tall as the caption in the film, so one band runs along the bottom of the window. */
+    --band: calc(var(--film) * 1.25 * 92 / 675);
+    /* A very wide window has no more height to give, so here the texts follow both. */
+    --edge: min(3.4vw, 7dvh);
+    --copy: max(1.125rem, min(1.25vw, 2.2dvh));
+    --lead: max(1.25rem, min(1.6vw, 2.8dvh));
+    --headline: min(
+      (100vw - var(--film) - var(--mat) - 2 * var(--edge)) / 5.7,
+      (var(--height) - var(--band) - 11 * var(--copy) - 5rem) / 3.4
+    );
+    display: grid;
+    height: var(--height);
+    grid-template-columns: minmax(0, 1fr) calc(var(--film) + var(--mat));
+  }
+}

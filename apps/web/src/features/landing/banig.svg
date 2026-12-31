@@ -1,0 +1,26 @@
+<!-- A banig, the woven sleeping mat, with capsules for its strips: they take turns lying across and upright,
+     as strips do that pass over and under each other. The bright ones make the diamonds. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 312 312">
+  <defs>
+    <g id="dim"><rect x="-13" y="-9" width="26" height="18" rx="9" fill="#0b7350"/><path d="M0-9h4a9 9 0 0 1 0 18H0Z" fill="#09664a"/></g>
+    <g id="bright"><rect x="-13" y="-9" width="26" height="18" rx="9" fill="#ffc83d"/><path d="M0-9h4a9 9 0 0 1 0 18H0Z" fill="#fff6df"/></g>
+    <pattern id="mat" width="52" height="52" patternUnits="userSpaceOnUse">
+      <rect width="52" height="52" fill="#07523a"/>
+      <use href="#dim" x="13" y="13"/><use href="#dim" x="39" y="39"/>
+      <use href="#dim" transform="translate(39 13) rotate(90)"/><use href="#dim" transform="translate(13 39) rotate(90)"/>
+    </pattern>
+  </defs>
+  <rect width="312" height="312" fill="url(#mat)"/>
+  <use href="#bright" x="13" y="13"/>
+  <use href="#bright" x="39" y="39"/><use href="#bright" x="299" y="39"/>
+  <use href="#bright" x="65" y="65"/><use href="#bright" x="273" y="65"/>
+  <use href="#bright" x="91" y="91"/><use href="#bright" x="247" y="91"/>
+  <use href="#bright" x="117" y="117"/><use href="#bright" x="221" y="117"/>
+  <use href="#bright" x="143" y="143"/><use href="#bright" x="195" y="143"/>
+  <use href="#bright" x="169" y="169"/>
+  <use href="#bright" x="143" y="195"/><use href="#bright" x="195" y="195"/>
+  <use href="#bright" x="117" y="221"/><use href="#bright" x="221" y="221"/>
+  <use href="#bright" x="91" y="247"/><use href="#bright" x="247" y="247"/>
+  <use href="#bright" x="65" y="273"/><use href="#bright" x="273" y="273"/>
+  <use href="#bright" x="39" y="299"/><use href="#bright" x="299" y="299"/>
+</svg>

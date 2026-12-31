@@ -1,4 +1,4 @@
-"""Adds the peso sign to Atkinson Hyperlegible Next, which has none.
+"""Adds the peso sign to Atkinson Hyperlegible Next and Passion One, which have none.
 
 The sign is the font's own P with two short bars on each side. The bars stop at the letter, because
 bars through the middle fill in at small bold sizes. The changed fonts keep their licence, the SIL
@@ -22,6 +22,9 @@ WEB_FONTS = ROOT / "apps/web/src/app/fonts"  # the sign alone: browsers fetch it
 
 # weight: (source folder, bar thickness, gap between the bars)
 WEIGHTS = {400: ("400Regular", 56, 56), 600: ("600SemiBold", 68, 54), 700: ("700Bold", 78, 52)}
+
+# The website's headlines. Only the sign is ours, and its font may not be called Passion.
+HEADLINES = ROOT / "node_modules/@fontsource/passion-one"
 
 PESO, GLYPH = 0x20B1, "uni20B1"
 REACH = 56  # how far the bars stick out on each side
@@ -59,16 +62,27 @@ def add_peso_sign(font: TTFont, thickness: int, gap: int) -> None:
             table.cmap[PESO] = GLYPH
 
 
+def save_sign(font: TTFont, name: str) -> None:
+    subsetter = Subsetter()
+    subsetter.populate(unicodes=[PESO])
+    subsetter.subset(font)
+    font.flavor = "woff2"
+    font.save(WEB_FONTS / f"{name}.woff2")
+
+
 for weight, (folder, thickness, gap) in WEIGHTS.items():
     font = TTFont(SOURCE / folder / f"AtkinsonHyperlegibleNext_{folder}.ttf")
     add_peso_sign(font, thickness, gap)
     font.save(APP_FONTS / f"AtkinsonHyperlegibleNext-{weight}.ttf")
 
-    subsetter = Subsetter()
-    subsetter.populate(unicodes=[PESO])
-    subsetter.subset(font)
-    font.flavor = "woff2"
-    font.save(WEB_FONTS / f"peso-{weight}.woff2")
+    save_sign(font, f"peso-{weight}")
+
+font = TTFont(HEADLINES / "files/passion-one-latin-700-normal.woff2")
+add_peso_sign(font, 84, 44)
+for record in font["name"].names:
+    record.string = "PharmaL Peso"
+save_sign(font, "peso-headline")
+copyfile(HEADLINES / "LICENSE", WEB_FONTS / "OFL-headline.txt")
 
 for folder in (APP_FONTS, WEB_FONTS):
     copyfile(SOURCE / "LICENSE_FONT", folder / "OFL.txt")
