@@ -1,13 +1,23 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Icon } from '@/ui/icons';
 import { Sheet } from '@/ui/sheet';
 import { Text } from '@/ui/text';
-import { colors } from '@/ui/theme';
+import { colors, GUTTER } from '@/ui/theme';
 import { useArea } from './area';
 
+/** The top of every page. On its right is where the search looks. */
+export function TopBar({ children }: { children: ReactNode }) {
+  return (
+    <View style={styles.bar}>
+      <View style={styles.barStart}>{children}</View>
+      <AreaButton />
+    </View>
+  );
+}
+
 /** Shows where the search looks, and opens the choice of somewhere else. */
-export function AreaButton() {
+function AreaButton() {
   const [open, setOpen] = useState(false);
   const { area } = useArea();
   if (!area) return null;
@@ -17,13 +27,13 @@ export function AreaButton() {
         role="button"
         aria-label={`Searching near ${area.name}. Change`}
         onPress={() => setOpen(true)}
-        style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+        style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
       >
-        <Icon name={area.isHere ? 'locate' : 'pin'} color={colors.green} size={20} />
-        <Text variant="strong" style={styles.name}>
+        <Icon name={area.isHere ? 'locate' : 'pin'} color={colors.white} size={20} />
+        <Text variant="strong" style={styles.white}>
           {area.isHere ? 'Near you' : area.name}
         </Text>
-        <Icon name="down" color={colors.green} size={18} />
+        <Icon name="down" color={colors.white} size={18} />
       </Pressable>
       <Sheet title="Where should we look?" open={open} onClose={() => setOpen(false)}>
         <AreaChoices onDone={() => setOpen(false)} />
@@ -46,7 +56,7 @@ function AreaChoices({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <View style={styles.choices}>
+    <>
       <Row
         icon="locate"
         label={finding ? 'Finding you' : 'Use my location'}
@@ -72,7 +82,7 @@ function AreaChoices({ onDone }: { onDone: () => void }) {
           }}
         />
       ))}
-    </View>
+    </>
   );
 }
 
@@ -90,40 +100,44 @@ function Row({ icon, label, detail, chosen, onPress }: RowProps) {
       role="button"
       aria-label={chosen ? `${label}, chosen` : label}
       onPress={onPress}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, chosen && styles.chosen, pressed && styles.rowPressed]}
     >
-      <Icon name={icon} color={colors.green} />
+      <Icon name={icon} color={colors.ink} />
       <View style={styles.rowText}>
-        <Text variant="strong">{label}</Text>
+        <Text variant="name">{label}</Text>
         <Text variant="small">{detail}</Text>
       </View>
-      {chosen && <Icon name="check" color={colors.green} />}
+      {chosen && <Icon name="check" color={colors.ink} />}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  bar: { flexDirection: 'row', minHeight: 56, backgroundColor: colors.green },
+  barStart: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   button: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    minHeight: 44,
-    borderRadius: 10,
-    paddingHorizontal: 10,
-    marginRight: -10,
+    gap: 7,
+    paddingHorizontal: 16,
+    backgroundColor: colors.greenDark,
+    outlineOffset: -5,
   },
-  name: { color: colors.green },
-  pressed: { backgroundColor: colors.greenTint },
-  choices: { marginHorizontal: -8 },
+  buttonPressed: { backgroundColor: colors.ink },
+  white: { color: colors.white },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 14,
-    minHeight: 64,
-    borderRadius: 10,
-    paddingVertical: 8,
-    paddingHorizontal: 8,
+    gap: 16,
+    minHeight: 76,
+    paddingVertical: 12,
+    paddingHorizontal: GUTTER,
+    borderBottomWidth: 2,
+    borderBottomColor: colors.ink,
+    outlineOffset: -5,
   },
   rowText: { flex: 1 },
-  problem: { padding: 12, marginVertical: 6, borderRadius: 10, backgroundColor: colors.amberTint, color: colors.amber },
+  rowPressed: { backgroundColor: colors.greenTint },
+  chosen: { backgroundColor: colors.mango },
+  problem: { paddingHorizontal: GUTTER, paddingVertical: 14, backgroundColor: colors.amber, color: colors.white },
 });

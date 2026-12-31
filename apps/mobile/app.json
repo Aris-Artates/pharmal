@@ -34,7 +34,7 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      ["expo-status-bar", { "style": "dark" }],
+      ["expo-status-bar", { "style": "light" }],
       [
         "expo-splash-screen",
         {

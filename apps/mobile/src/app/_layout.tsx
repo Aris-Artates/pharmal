@@ -21,6 +21,7 @@ export default function RootLayout() {
     AtkinsonHyperlegibleNext_400Regular: require('../../assets/fonts/AtkinsonHyperlegibleNext-400.ttf'),
     AtkinsonHyperlegibleNext_600SemiBold: require('../../assets/fonts/AtkinsonHyperlegibleNext-600.ttf'),
     AtkinsonHyperlegibleNext_700Bold: require('../../assets/fonts/AtkinsonHyperlegibleNext-700.ttf'),
+    PharmaLHeadline: require('../../assets/fonts/PharmaLHeadline.ttf'),
   });
   const ready = loaded || error !== null; // without its font the app still works
 
@@ -32,8 +33,8 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <AreaProvider>
-        <StatusBar style="dark" />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.ground } }}>
+        <StatusBar style="light" />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.white } }}>
           <Stack.Screen name="index" options={{ title: 'PharmaL' }} />
           <Stack.Screen name="medicine/[slug]" options={{ title: 'PharmaL' }} />
         </Stack>

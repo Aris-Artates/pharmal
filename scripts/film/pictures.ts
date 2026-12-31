@@ -16,7 +16,7 @@ const BAY = { x: 190, y: -190 };
 const browser = await chromium.launch({ channel: 'chrome' });
 await Promise.all([
   (async () => {
-    // The search and what it finds, as wide as the field.
+    // The search and what it finds.
     const page = await open({ width: 390, height: 844 }, 3);
     await page.goto('app/');
     const field = page.getByRole('searchbox');
@@ -24,11 +24,8 @@ await Promise.all([
     const found = page.getByRole('link', { name: 'Paracetamol 500 mg tablet' });
     await found.waitFor();
     const [top, bottom] = [(await field.boundingBox())!, (await found.boundingBox())!];
-    const edges = { x: bottom.x - 1, width: bottom.width + 2 };
-    await write(
-      await page.screenshot({ clip: { ...edges, y: top.y - 4, height: bottom.y + bottom.height - top.y + 5 } }),
-      'search',
-    );
+    const clip = { x: 0, y: top.y - 4, width: 390, height: bottom.y + bottom.height - top.y + 4 }; // with their rules
+    await write(await page.screenshot({ clip }), 'search');
   })(),
   (async () => {
     // The map alone, moved so that Manila Bay leaves room for a text, and without the ferry lines there.
@@ -67,11 +64,8 @@ await Promise.all([
     await page.getByText('Is that right?').waitFor();
     await page.waitForTimeout(500);
     const { x, y } = (await page.getByRole('heading', { name: 'Inventory' }).boundingBox())!;
-    const left = x - 32; // without the menu
-    await write(
-      await page.screenshot({ clip: { x: left, y: y - 32, width: 1240 - left, height: 1010 - y + 32 } }),
-      'portal',
-    );
+    // Without the menu and the note that this is a demo.
+    await write(await page.screenshot({ clip: { x, y, width: 1240 - x, height: 1010 - y } }), 'portal');
   })(),
   (async () => {
     // The top of the landing page without its buttons, and with the film at the map.

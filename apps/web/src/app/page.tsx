@@ -1,4 +1,3 @@
-import '@fontsource/passion-one/latin-700.css';
 import { Answers } from '@/features/landing/answers';
 import { Footer } from '@/features/landing/footer';
 import { ForPharmacies } from '@/features/landing/for-pharmacies';

@@ -2,8 +2,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Animated, Easing, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from './icons';
-import { Text } from './text';
-import { colors, GUTTER, MAX_WIDTH, useIsWide } from './theme';
+import { headlineSize, Text } from './text';
+import { colors, GUTTER, useIsWide, useSideWidth } from './theme';
 
 interface SheetProps {
   title: string;
@@ -13,10 +13,11 @@ interface SheetProps {
   children: ReactNode;
 }
 
-/** A panel that rises from the bottom of the screen, or sits in the middle of a wide one. */
+/** A panel that rises from the bottom of the screen. On a wide one it covers the left side, so the map stays in view. */
 export function Sheet({ title, open, onClose, footer, children }: SheetProps) {
   const insets = useSafeAreaInsets();
   const wide = useIsWide();
+  const sideWidth = useSideWidth();
   const [rise] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
@@ -40,28 +41,37 @@ export function Sheet({ title, open, onClose, footer, children }: SheetProps) {
       onRequestClose={onClose}
       aria-label={title}
     >
-      <View style={[styles.layout, wide && styles.layoutWide]}>
+      <View style={styles.layout}>
         <Pressable aria-hidden focusable={false} onPress={onClose} style={styles.backdrop} />
         <Animated.View
           style={[
             styles.panel,
-            wide ? styles.panelWide : { marginTop: insets.top + 24, paddingBottom: insets.bottom + 16 },
+            wide
+              ? { flex: 1, width: sideWidth, paddingTop: insets.top }
+              : { marginTop: insets.top + 24, paddingBottom: insets.bottom },
             {
-              transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [wide ? 16 : 120, 0] }) }],
+              transform: [
+                wide
+                  ? { translateX: rise.interpolate({ inputRange: [0, 1], outputRange: [-60, 0] }) }
+                  : { translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [120, 0] }) },
+              ],
             },
           ]}
         >
           <View style={styles.top}>
-            <Text variant="heading" role="heading" aria-level={2} style={styles.title}>
+            <Text variant="name" role="heading" aria-level={2} style={styles.title}>
               {title}
             </Text>
-            <Pressable role="button" aria-label="Close" onPress={onClose} style={styles.close}>
-              <Icon name="close" color={colors.ink} size={22} />
+            <Pressable
+              role="button"
+              aria-label="Close"
+              onPress={onClose}
+              style={({ pressed }) => [styles.close, pressed && styles.closePressed]}
+            >
+              <Icon name="close" color={colors.white} size={24} />
             </Pressable>
           </View>
-          <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-            {children}
-          </ScrollView>
+          <ScrollView style={wide ? styles.scrollWide : styles.scroll}>{children}</ScrollView>
           {footer && <View style={styles.footer}>{footer}</View>}
         </Animated.View>
       </View>
@@ -71,31 +81,20 @@ export function Sheet({ title, open, onClose, footer, children }: SheetProps) {
 
 const styles = StyleSheet.create({
   layout: { flex: 1, justifyContent: 'flex-end' },
-  layoutWide: { justifyContent: 'center', padding: 24 },
   backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(18, 33, 28, 0.5)' },
-  panel: {
-    flexShrink: 1,
-    width: '100%',
-    maxWidth: MAX_WIDTH,
-    alignSelf: 'center',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    backgroundColor: colors.white,
-  },
-  panelWide: { maxWidth: 480, borderRadius: 20, paddingBottom: 16 },
-  top: { flexDirection: 'row', alignItems: 'center', paddingTop: 12, paddingLeft: GUTTER, paddingRight: 10 },
-  title: { flex: 1 },
-  close: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
-  scroll: { flexGrow: 0 },
-  content: { paddingHorizontal: GUTTER, paddingBottom: 8 },
-  footer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    paddingTop: 12,
+  panel: { flexShrink: 1, width: '100%', backgroundColor: colors.white },
+  top: { flexDirection: 'row', backgroundColor: colors.green },
+  title: {
+    ...headlineSize(32),
+    flex: 1,
     paddingHorizontal: GUTTER,
-    borderTopWidth: 1,
-    borderTopColor: colors.line,
+    paddingTop: 18,
+    paddingBottom: 14,
+    color: colors.white,
   },
+  close: { width: 64, alignItems: 'center', justifyContent: 'center', outlineOffset: -5 },
+  closePressed: { backgroundColor: colors.greenDark },
+  scroll: { flexGrow: 0 },
+  scrollWide: { flex: 1 },
+  footer: { flexDirection: 'row' },
 });

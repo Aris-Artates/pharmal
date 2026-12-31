@@ -5,7 +5,6 @@ import {
   explainError,
   formatAge,
   formatPack,
-  formatUnitPrice,
   STALE_AFTER_DAYS,
   type Branch,
   type Listing,
@@ -14,8 +13,9 @@ import {
 import { useState } from 'react';
 import { Button } from '@/ui/button';
 import { Dialog } from '@/ui/dialog';
-import { inputLook } from '@/ui/field';
+import { Icon } from '@/ui/icon';
 import { LoadState } from '@/ui/load-state';
+import { PanelHeader } from '@/ui/panel-header';
 import { useToast } from '@/ui/toast';
 import { useBranches } from '../branches/use-branches';
 import { AddItemDialog } from './add-item-dialog';
@@ -41,27 +41,29 @@ export function Inventory() {
 
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-3xl font-bold tracking-tight">Inventory</h1>
+      <PanelHeader title="Inventory">
         {branches.data && branches.data.length > 1 && (
-          <label className="flex items-center gap-2.5">
-            <span className="text-soft">Branch</span>
+          <label className="relative min-w-36 bg-green text-white max-sm:grow sm:min-w-64">
+            <span className="pointer-events-none absolute top-3 left-(--edge) text-sm font-semibold">Branch</span>
             <select
               value={branch?.id}
               onChange={(event) => setBranchId(event.target.value)}
-              className="rounded-md border border-soft/50 bg-white py-2 pr-8 pl-3 font-semibold"
+              className="size-full min-h-18 appearance-none bg-transparent pt-6 pr-14 pl-(--edge) font-display text-[1.75rem] -outline-offset-6 outline-white hover:bg-green-dark"
             >
               {branches.data.map((b) => (
-                <option key={b.id} value={b.id}>
+                <option key={b.id} value={b.id} className="bg-white font-sans text-base text-ink">
                   {b.name}
                 </option>
               ))}
             </select>
+            <Icon name="down" className="pointer-events-none absolute top-1/2 right-5 size-6 -translate-y-1/2" />
           </label>
         )}
-      </div>
+      </PanelHeader>
       {!branches.data && <LoadState query={branches} label="Loading branches" />}
-      {branches.data && !branch && <p className="mt-6">Add a branch first. Then you can list its medicines.</p>}
+      {branches.data && !branch && (
+        <p className="px-(--edge) py-8 text-lg">Add a branch first. Then you can list its medicines.</p>
+      )}
       {branch && <BranchInventory key={branch.id} branch={branch} />}
     </>
   );
@@ -81,9 +83,9 @@ function BranchInventory({ branch }: { branch: Branch }) {
   return (
     <>
       {listings.data.length === 0 ? (
-        <div className="mt-6 grid justify-items-start gap-4 rounded-lg border border-line bg-white p-6">
-          <p>{branch.name} has no medicines listed yet.</p>
-          <Button onClick={() => setAdding(true)}>Add an item</Button>
+        <div className="bg-white">
+          <p className="px-(--edge) py-8 text-lg">{branch.name} has no medicines listed yet.</p>
+          <AddButton onClick={() => setAdding(true)} />
         </div>
       ) : (
         <>
@@ -95,19 +97,22 @@ function BranchInventory({ branch }: { branch: Branch }) {
               setGroup(name === 'all' ? undefined : { name, ids: new Set(ids) });
             }}
           />
-          <div className="mt-4 flex flex-wrap gap-3">
-            <input
-              type="search"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Find a medicine or brand"
-              aria-label="Find a medicine or brand"
-              className={`${inputLook} min-w-0 flex-1 md:max-w-sm`}
-            />
-            <Button onClick={() => setAdding(true)}>Add an item</Button>
+          <div className="sticky top-0 z-1 flex border-b-2 border-ink bg-white">
+            <span className="relative min-w-0 grow">
+              <Icon name="search" className="absolute top-1/2 left-(--edge) size-6 -translate-y-1/2" />
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Find a medicine or brand"
+                aria-label="Find a medicine or brand"
+                className="size-full min-h-16 bg-transparent pr-3 pl-[calc(var(--edge)+2.25rem)] text-lg -outline-offset-3 placeholder:text-soft"
+              />
+            </span>
+            <AddButton onClick={() => setAdding(true)} />
           </div>
           {shown.length === 0 ? (
-            <p className="mt-6">
+            <p className="px-(--edge) py-8 text-lg">
               {search.trim()
                 ? `Nothing here matches “${search.trim()}”.`
                 : `Nothing at ${branch.name} is in this group.`}
@@ -123,6 +128,16 @@ function BranchInventory({ branch }: { branch: Branch }) {
   );
 }
 
+function AddButton({ onClick }: { onClick: () => void }) {
+  return (
+    <Button look="ink" onClick={onClick} className="shrink-0 justify-between sm:min-w-64">
+      Add an item
+      <Icon name="plus" className="size-[1.25em] max-sm:hidden" />
+    </Button>
+  );
+}
+
+/** The chosen group is a tab of the list below it. */
 function Groups({
   listings,
   chosen,
@@ -133,17 +148,19 @@ function Groups({
   onChoose: (group: Group) => void;
 }) {
   return (
-    <div role="group" aria-label="Show" className="mt-5 flex flex-wrap gap-2">
+    <div role="group" aria-label="Show" className="grid grid-cols-4 bg-mango">
       {(Object.keys(GROUPS) as Group[]).map((name) => (
         <button
           key={name}
           type="button"
           aria-pressed={name === chosen}
           onClick={() => onChoose(name)}
-          className="flex items-baseline gap-2 rounded-md border border-line bg-white px-3 py-1.5 hover:border-soft/50 aria-pressed:border-green aria-pressed:bg-green-tint"
+          className="flex gap-x-3 gap-y-1 border-t-2 border-ink px-3 py-2.5 text-left leading-tight font-semibold -outline-offset-6 outline-ink first:pl-(--edge) hover:bg-cream aria-pressed:bg-white max-lg:flex-col max-lg:text-sm lg:items-center lg:px-(--edge)"
         >
-          <span>{GROUPS[name].label}</span>
-          <span className="font-bold tabular-nums">{listings.filter(GROUPS[name].includes).length}</span>
+          <span className="font-display text-[2rem] leading-[0.9] lg:text-[2.5rem]">
+            {listings.filter(GROUPS[name].includes).length}
+          </span>
+          {GROUPS[name].label}
         </button>
       ))}
     </div>
@@ -156,90 +173,79 @@ interface ListingTableProps {
   onRemove: (listing: Listing) => void;
 }
 
-// On phones each row becomes a small card. The roles keep it a table for screen readers either way.
+// On phones each row becomes a block of its own. The roles keep it a table for screen readers either way.
 /* oxlint-disable jsx-a11y/no-redundant-roles, jsx-a11y/no-interactive-element-to-noninteractive-role */
 function ListingTable({ listings, branch, onRemove }: ListingTableProps) {
-  const heading = 'px-4 py-2.5 text-left text-sm font-semibold whitespace-nowrap text-soft';
+  const heading = 'px-4 py-2.5 text-left text-sm font-semibold whitespace-nowrap';
   return (
-    <div className="mt-4 overflow-hidden rounded-lg border border-line bg-white">
-      <table role="table" className="block w-full md:table">
-        <thead role="rowgroup" className="border-b border-line max-md:sr-only">
-          <tr role="row">
-            <th role="columnheader" className={heading}>
-              Medicine
-            </th>
-            <th role="columnheader" className={heading}>
-              Product
-            </th>
-            <th role="columnheader" className={`${heading} md:text-right`}>
-              Price
-            </th>
-            <th role="columnheader" className={heading}>
-              Stock
-            </th>
-            <th role="columnheader" className={heading}>
-              Price checked
-            </th>
-            <th role="columnheader" className={heading}>
-              <span className="sr-only">Remove</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody role="rowgroup" className="block divide-y divide-line md:table-row-group">
-          {listings.map((listing) => (
-            <ListingRow key={listing.id} listing={listing} branch={branch} onRemove={() => onRemove(listing)} />
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <table role="table" className="block w-full bg-white lg:table">
+      <thead role="rowgroup" className="max-lg:sr-only">
+        <tr role="row">
+          <th role="columnheader" className={`${heading} pl-(--edge)`}>
+            Medicine
+          </th>
+          <th role="columnheader" className={heading}>
+            Product
+          </th>
+          <th role="columnheader" className={`${heading} bg-cream lg:min-w-44 lg:text-right`}>
+            Price
+          </th>
+          <th role="columnheader" className={`${heading} lg:min-w-46`}>
+            Stock
+          </th>
+          <th role="columnheader" className={`${heading} lg:w-40`}>
+            Price checked
+          </th>
+          <th role="columnheader" className={`${heading} lg:w-16`}>
+            <span className="sr-only">Remove</span>
+          </th>
+        </tr>
+      </thead>
+      <tbody role="rowgroup" className="block lg:table-row-group">
+        {listings.map((listing) => (
+          <ListingRow key={listing.id} listing={listing} branch={branch} onRemove={() => onRemove(listing)} />
+        ))}
+      </tbody>
+    </table>
   );
 }
 
 function ListingRow({ listing, branch, onRemove }: { listing: Listing; branch: Branch; onRemove: () => void }) {
   const name = listing.brandName ?? listing.medicine;
-  const cell = 'md:px-4 md:py-2.5 md:align-middle';
+  const text = 'max-lg:col-span-2 max-lg:pl-(--edge) max-lg:pr-16 lg:px-4 lg:py-3.5';
+  const block = 'relative h-19 p-0';
   return (
-    <tr role="row" className="grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 px-4 py-3.5 md:table-row">
-      <td role="cell" className={cell}>
-        <span className="block font-semibold">{listing.medicine}</span>
-        <span className="text-soft">
-          {listing.strength} {listing.form}
-        </span>
+    <tr
+      role="row"
+      className="relative grid grid-cols-2 border-ink max-lg:border-b-2 lg:table-row lg:border-t lg:border-ink/25"
+    >
+      <td role="cell" className={`${text} max-lg:pt-4 lg:pl-(--edge)`}>
+        <span className="block text-lg leading-tight font-bold">{listing.medicine}</span>
+        {listing.strength} {listing.form}
       </td>
-      <td role="cell" className={`${cell} max-md:order-3`}>
-        <span className="block">{listing.brandName ?? 'Generic'}</span>
-        <span className="whitespace-nowrap text-soft">{formatPack(listing.units, listing.unit)}</span>
+      <td role="cell" className={text}>
+        <span className="lg:block lg:text-lg lg:leading-tight">{listing.brandName ?? 'Generic'}</span>
+        <span className="lg:hidden">, </span>
+        <span className="whitespace-nowrap">{formatPack(listing.units, listing.unit)}</span>
       </td>
-      <td role="cell" className={`${cell} text-right whitespace-nowrap tabular-nums md:min-w-46`}>
+      <td role="cell" className={`${block} bg-cream max-lg:order-1`}>
         <PriceField listing={listing} branchId={branch.id} currency={branch.currency} name={name} />
-        <span className="mt-1 block text-sm text-soft">
-          {formatUnitPrice(listing.unitPrice, branch.currency, listing.unit)}
-        </span>
       </td>
-      <td role="cell" className={`${cell} max-md:order-4 max-md:text-right`}>
+      <td role="cell" className={`${block} max-lg:order-1`}>
         <StockField listing={listing} branchId={branch.id} name={name} />
       </td>
-      <td role="cell" className={`${cell} max-md:order-5 max-md:text-sm`}>
+      <td role="cell" className={`${text} text-soft max-lg:pb-3.5`}>
         <PriceAge listing={listing} branchId={branch.id} name={name} />
       </td>
-      <td role="cell" className={`${cell} text-right max-md:order-6 md:pl-0`}>
+      <td role="cell" className="p-0 max-lg:absolute max-lg:top-0 max-lg:right-0">
         <button
           type="button"
           onClick={onRemove}
           aria-label={`Remove ${name}, ${formatPack(listing.units, listing.unit)}`}
           title="Remove"
-          className="inline-grid size-10 place-items-center rounded-md text-soft hover:bg-red-tint hover:text-red max-md:-mr-2.5"
+          className="grid h-19 w-16 place-items-center text-soft -outline-offset-6 hover:bg-red hover:text-white hover:outline-white"
         >
-          <svg
-            viewBox="0 0 24 24"
-            className="size-5 fill-none stroke-current"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden
-          >
-            <path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.5 7M10 11v5M14 11v5" />
-          </svg>
+          <Icon name="remove" className="size-5" />
         </button>
       </td>
     </tr>
@@ -247,16 +253,17 @@ function ListingRow({ listing, branch, onRemove }: { listing: Listing; branch: B
 }
 
 const STOCK: Record<Stock, { label: string; look: string }> = {
-  in_stock: { label: 'In stock', look: 'bg-green-tint text-green-dark' },
-  low: { label: 'Low', look: 'bg-amber-tint text-amber' },
-  out: { label: 'Out', look: 'bg-red-tint text-red' },
+  in_stock: { label: 'In stock', look: 'bg-green-tint text-green-dark outline-green' },
+  low: { label: 'Low', look: 'bg-mango text-ink outline-ink' },
+  out: { label: 'Out', look: 'bg-red text-white outline-white' },
 };
 
 function StockField({ listing, branchId, name }: { listing: Listing; branchId: string; name: string }) {
   const update = useUpdateListing(branchId, listing.id);
   const toast = useToast();
+  const { look } = STOCK[listing.stock];
   return (
-    <span className="inline-flex items-center gap-2">
+    <>
       <select
         aria-label={`Stock of ${name}`}
         value={update.isPending ? update.variables.stock : listing.stock}
@@ -266,7 +273,7 @@ function StockField({ listing, branchId, name }: { listing: Listing; branchId: s
             { onError: (error) => toast({ tone: 'error', message: `Stock not saved. ${explainError(error).title}` }) },
           )
         }
-        className={`rounded-md py-2 pr-7 pl-2.5 font-semibold ${STOCK[listing.stock].look}`}
+        className={`absolute inset-0 size-full appearance-none pl-4 text-lg font-bold -outline-offset-6 ${look}`}
       >
         {Object.entries(STOCK).map(([value, { label }]) => (
           <option key={value} value={value} className="bg-white text-ink">
@@ -274,10 +281,13 @@ function StockField({ listing, branchId, name }: { listing: Listing; branchId: s
           </option>
         ))}
       </select>
-      {listing.quantity !== null && listing.quantity > 0 && (
-        <span className="text-soft tabular-nums">{listing.quantity}</span>
-      )}
-    </span>
+      <span
+        className={`pointer-events-none absolute inset-y-0 right-3 flex items-center gap-2 text-lg tabular-nums ${look} bg-transparent`}
+      >
+        {listing.quantity !== null && listing.quantity > 0 && listing.quantity}
+        <Icon name="down" className="size-5" />
+      </span>
+    </>
   );
 }
 
@@ -287,9 +297,9 @@ function PriceAge({ listing, branchId, name }: { listing: Listing; branchId: str
   const toast = useToast();
   const stale = isStale(listing);
   return (
-    <span className={`flex flex-wrap items-baseline gap-x-3 ${stale ? 'text-amber' : 'text-soft'}`}>
+    <span className={`flex flex-wrap items-baseline gap-x-3 ${stale ? 'font-semibold text-amber' : ''}`}>
       <span className="whitespace-nowrap">
-        <span className="md:hidden">Price checked </span>
+        <span className="lg:hidden">Price checked </span>
         {formatAge(listing.confirmedAt)}
       </span>
       {stale && (
@@ -317,17 +327,17 @@ function RemoveDialog({ branch, listing, onClose }: { branch: Branch; listing: L
   const toast = useToast();
   const name = listing.brandName ?? listing.medicine;
   return (
-    <Dialog title={`Remove ${name}?`} onClose={onClose}>
-      <p>
+    <Dialog short title={`Remove ${name}?`} onClose={onClose}>
+      <p className="px-(--edge) py-6 text-lg text-pretty">
         {name} {listing.strength}, {formatPack(listing.units, listing.unit)}, will no longer be listed at {branch.name}.
         If it is only sold out, set its stock to Out instead and keep the price.
       </p>
       {remove.isError && (
-        <p role="alert" className="mt-3 text-red">
+        <p role="alert" className="bg-amber px-(--edge) py-3 text-white">
           {explainError(remove.error).title}
         </p>
       )}
-      <div className="mt-5 flex justify-end gap-3">
+      <div className="grid grid-cols-2">
         <Button look="quiet" onClick={onClose}>
           Keep it
         </Button>

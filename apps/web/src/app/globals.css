@@ -38,12 +38,13 @@
   --color-amber: #844600;
   --color-amber-tint: #fdefd9;
   --color-mango: #ffc83d;
+  --color-cream: #fff6df;
   --color-red: #a0291d;
   --color-red-tint: #fbe8e5;
 
   /* Atkinson Hyperlegible keeps 0 and O, and 1, l and I, clearly apart. That matters for strengths. */
   --font-sans: 'Atkinson Hyperlegible Next Variable', 'PharmaL Peso', system-ui, sans-serif;
-  /* For the headlines of the landing page. It has one weight, and looks like a sign cut by hand. */
+  /* For headlines. It has one weight, and looks like a sign cut by hand. */
   --font-display: 'Passion One', 'PharmaL Headline Peso', 'Atkinson Hyperlegible Next Variable', sans-serif;
   --font-display--font-weight: 700;
 }
@@ -63,30 +64,36 @@
 }
 
 @layer components {
-  /* Rises into place. People who asked for less motion get it at once. */
+  /* A woven mat. Seven of its twelve capsules are as wide as --mat, so a strip that size shows one zigzag. */
+  .banig {
+    background: #07523a url('../ui/banig.svg') 0 0 / calc(var(--mat) * 12 / 7);
+  }
+
+  /* How panels come in. People who asked for less motion get them at once. */
   @media (prefers-reduced-motion: no-preference) {
-    .dialog,
-    .dialog::backdrop {
-      transition:
-        opacity 180ms ease-out,
-        translate 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    .slide,
+    .rise {
+      transition: translate 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+    .slide {
       @starting-style {
-        opacity: 0;
-        translate: 0 16px;
+        translate: 4rem 0;
       }
     }
-    .dialog::backdrop {
+    .rise {
       @starting-style {
-        translate: none;
+        translate: 0 2rem;
       }
     }
-    .toast {
-      transition:
-        opacity 160ms ease-out,
-        translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
-      @starting-style {
+    .slide,
+    .rise,
+    .slide::backdrop,
+    .rise::backdrop {
+      animation: appear 160ms ease-out;
+    }
+    @keyframes appear {
+      from {
         opacity: 0;
-        translate: 0 12px;
       }
     }
   }

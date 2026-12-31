@@ -23,7 +23,7 @@ WEB_FONTS = ROOT / "apps/web/src/app/fonts"  # the sign alone: browsers fetch it
 # weight: (source folder, bar thickness, gap between the bars)
 WEIGHTS = {400: ("400Regular", 56, 56), 600: ("600SemiBold", 68, 54), 700: ("700Bold", 78, 52)}
 
-# The website's headlines. Only the sign is ours, and its font may not be called Passion.
+# The headlines. With our sign in it, the font may not be called Passion any more.
 HEADLINES = ROOT / "node_modules/@fontsource/passion-one"
 
 PESO, GLYPH = 0x20B1, "uni20B1"
@@ -80,10 +80,13 @@ for weight, (folder, thickness, gap) in WEIGHTS.items():
 font = TTFont(HEADLINES / "files/passion-one-latin-700-normal.woff2")
 add_peso_sign(font, 84, 44)
 for record in font["name"].names:
-    record.string = "PharmaL Peso"
+    if record.nameID in (1, 3, 4, 6, 16):  # every kind of name; the copyright and the licence stay
+        record.string = "PharmaLHeadline"
+font.flavor = None
+font.save(APP_FONTS / "PharmaLHeadline.ttf")
 save_sign(font, "peso-headline")
-copyfile(HEADLINES / "LICENSE", WEB_FONTS / "OFL-headline.txt")
 
 for folder in (APP_FONTS, WEB_FONTS):
     copyfile(SOURCE / "LICENSE_FONT", folder / "OFL.txt")
+    copyfile(HEADLINES / "LICENSE", folder / "OFL-headline.txt")
 print("Fonts written to", APP_FONTS.relative_to(ROOT), "and", WEB_FONTS.relative_to(ROOT))

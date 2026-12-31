@@ -8,16 +8,14 @@ import { Question } from './question';
 export function Answers() {
   return (
     <section aria-label="What PharmaL tells you" className="grid lg:grid-cols-[5fr_7fr] lg:grid-rows-[auto_1fr]">
-      <div className="bg-ground p-(--edge)">
-        <Question meaning="Do they have it?">Meron ba?</Question>
-        <p className="mt-3 max-w-[34ch] text-(length:--copy) text-pretty">
-          Search for the brand or the generic name. Biogesic also finds plain paracetamol.
-        </p>
-        <Image
-          src={search}
-          alt="A search for Biogesic finds paracetamol, as a 500 mg tablet."
-          className="mt-8 w-full max-lg:max-w-[36rem]"
-        />
+      <div className="bg-ground">
+        <div className="p-(--edge)">
+          <Question meaning="Do they have it?">Meron ba?</Question>
+          <p className="mt-3 max-w-[34ch] text-(length:--copy) text-pretty">
+            Search for the brand or the generic name. Biogesic also finds plain paracetamol.
+          </p>
+        </div>
+        <Image src={search} alt="A search for Biogesic finds paracetamol, as a 500 mg tablet." className="w-full" />
       </div>
 
       <div className="bg-ink p-(--edge) text-white">

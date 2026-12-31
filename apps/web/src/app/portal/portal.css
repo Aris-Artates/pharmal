@@ -1,0 +1,22 @@
+.portal {
+  /* From the edge of a panel to its text. */
+  --edge: 1.25rem;
+  --menu: 0px;
+}
+@media (width >= 48rem) {
+  .portal {
+    --edge: 1.75rem;
+  }
+}
+@media (width >= 80rem) {
+  .portal {
+    --menu: 17rem;
+  }
+}
+
+html:has(.portal) {
+  /* Everything in the portal is measured in rem, so it grows a little on a large screen. */
+  font-size: clamp(100%, 0.68rem + 0.357vw, 125%);
+  /* Moving to the next price never leaves it under the bar on top or the message at the bottom. */
+  scroll-padding-block: 5rem 6rem;
+}

@@ -3,7 +3,6 @@
 import type { Place } from '@pharmal/contracts';
 import { canShowMaps, createMap, middleOf, placeablePin, type MapView } from '@pharmal/map';
 import { useEffect, useRef, useState } from 'react';
-import { Button } from '@/ui/button';
 
 interface PinMapProps {
   pin: Place | null;
@@ -57,27 +56,35 @@ export default function PinMap({ pin, start, onPlace }: PinMapProps) {
     );
   }
 
-  if (!works) return <p className="text-red">This browser can’t show the map. Try another one, or a phone.</p>;
+  if (!works) {
+    return (
+      <p className="flex-1 bg-ground px-(--edge) py-8 text-red">
+        This browser can’t show the map. Try another one, or a phone.
+      </p>
+    );
+  }
+  const helper =
+    'min-h-13 px-(--edge) py-2 text-left leading-tight font-semibold text-white -outline-offset-6 outline-white hover:bg-green-dark';
   return (
-    <div>
-      <div ref={container} className="h-64 overflow-hidden rounded-md border border-line bg-ground" />
-      <div className="mt-2 flex flex-wrap gap-2">
-        <Button look="quiet" className="py-1.5 text-sm" onClick={useMyLocation}>
-          Use my location
-        </Button>
-        <Button
-          look="quiet"
-          className="py-1.5 text-sm"
-          onClick={() => view.current && place.current(middleOf(view.current.map))}
-        >
-          Pin the middle of the map
-        </Button>
-      </div>
+    <>
+      <div ref={container} className="min-h-64 flex-1 bg-ground" />
       {problem && (
-        <p role="alert" className="mt-2 text-sm text-red">
+        <p role="alert" className="bg-amber px-(--edge) py-3 text-white">
           {problem}
         </p>
       )}
-    </div>
+      <div className="flex bg-ink *:grow">
+        <button type="button" className={helper} onClick={useMyLocation}>
+          Use my location
+        </button>
+        <button
+          type="button"
+          className={helper}
+          onClick={() => view.current && place.current(middleOf(view.current.map))}
+        >
+          Pin the middle of the map
+        </button>
+      </div>
+    </>
   );
 }

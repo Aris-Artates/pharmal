@@ -19,9 +19,9 @@ export default ({ config }: ConfigContext): ExpoConfig =>
   });
 
 /**
- * The app is light, so the phone's own buttons and icons on top of it are dark. That has to be in the Android theme,
- * because Android goes back to what the theme says when the splash screen closes. For the status bar, the
- * expo-status-bar plugin in app.json does it.
+ * The bottom of the app is white, so the phone's own buttons there are dark. That has to be in the Android theme,
+ * because Android goes back to what the theme says when the splash screen closes. The top is dark, so the clock and
+ * the battery are white: for those, the expo-status-bar plugin in app.json does it.
  */
 function withDarkNavigationButtons(config: ExpoConfig): ExpoConfig {
   return withAndroidStyles(config, (android) => {

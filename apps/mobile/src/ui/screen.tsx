@@ -3,9 +3,9 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { isDemo } from '@/lib/api';
 import { Text } from './text';
-import { colors, GUTTER, MAX_WIDTH } from './theme';
+import { colors, GUTTER } from './theme';
 
-/** Fills the phone, below the status bar. */
+/** Fills the phone. The clock and the battery sit on the colour of whatever comes first. */
 export function Frame({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
@@ -17,42 +17,31 @@ export function Frame({ children }: { children: ReactNode }) {
           </Text>
         </View>
       )}
-      <View role="main" style={styles.fill}>
+      <View role="main" style={styles.main}>
         {children}
       </View>
     </View>
   );
 }
 
-/** One scrolling page. */
-export function Screen({ children }: { children: ReactNode }) {
-  return (
-    <Frame>
-      <ScrollingPage>{children}</ScrollingPage>
-    </Frame>
-  );
-}
-
+/** Scrolls, and leaves room for the phone's own buttons at the end. */
 export function ScrollingPage({ children }: { children: ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
     <ScrollView
       style={styles.fill}
-      contentContainerStyle={{ paddingTop: 12, paddingBottom: insets.bottom + 40 }}
+      contentContainerStyle={[styles.page, { paddingBottom: insets.bottom }]}
       keyboardShouldPersistTaps="handled"
     >
-      <View style={contentWidth}>{children}</View>
+      {children}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  frame: { flex: 1, backgroundColor: colors.ground },
+  frame: { flex: 1, backgroundColor: isDemo ? colors.ink : colors.green },
+  main: { flex: 1, backgroundColor: colors.white },
   fill: { flex: 1 },
-  demo: { paddingVertical: 5, textAlign: 'center', backgroundColor: colors.amberTint, color: colors.amber },
+  page: { flexGrow: 1 },
+  demo: { paddingTop: 5, paddingBottom: 6, paddingHorizontal: GUTTER, color: colors.white },
 });
-
-/** Keeps content readable when the web version is opened on a wide screen. */
-export const contentWidth = StyleSheet.create({
-  content: { width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', paddingHorizontal: GUTTER },
-}).content;

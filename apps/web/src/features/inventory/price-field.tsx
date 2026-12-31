@@ -1,8 +1,7 @@
 'use client';
 
-import { explainError, formatMoney, type Listing } from '@pharmal/contracts';
+import { explainError, formatMoney, formatUnitPrice, type Listing } from '@pharmal/contracts';
 import { useId, useState, type KeyboardEvent } from 'react';
-import { inputLook } from '@/ui/field';
 import { useToast } from '@/ui/toast';
 import { looksLikeSlip, parsePrice } from './price';
 import { useUpdateListing } from './use-listings';
@@ -15,7 +14,9 @@ interface PriceFieldProps {
   name: string;
 }
 
-/** Type a price and press Enter to save it and go to the next one. Escape brings back the old price. */
+/**
+ * Fills its cell. Type a price and press Enter to save it and go to the next one. Escape brings back the old price.
+ */
 export function PriceField({ listing, branchId, currency, name }: PriceFieldProps) {
   const update = useUpdateListing(branchId, listing.id);
   const toast = useToast();
@@ -66,33 +67,38 @@ export function PriceField({ listing, branchId, currency, name }: PriceFieldProp
 
   return (
     <>
-      <div className="relative ml-auto w-28">
-        <span aria-hidden className="pointer-events-none absolute inset-y-0 left-2.5 flex items-center text-soft">
-          ₱
-        </span>
-        <input
-          data-price
-          inputMode="decimal"
-          autoComplete="off"
-          aria-label={`Price of ${name}`}
-          aria-invalid={unreadable}
-          aria-describedby={unreadable ? errorId : undefined}
-          value={typed ?? listing.price.toFixed(2)}
-          onFocus={(event) => event.currentTarget.select()}
-          onChange={(event) => {
-            setTyped(event.target.value);
-            setUnreadable(false);
-          }}
-          onBlur={save}
-          onKeyDown={onKeyDown}
-          className={`${inputLook} py-1.5 pr-2.5 pl-6 text-right font-semibold tabular-nums ${update.isPending ? 'opacity-60' : ''}`}
-        />
-      </div>
-      {unreadable && (
-        <p id={errorId} role="alert" className="mt-1 text-sm text-red">
-          Type a price like 12.50
-        </p>
-      )}
+      <input
+        data-price
+        inputMode="decimal"
+        autoComplete="off"
+        aria-label={`Price of ${name}`}
+        aria-invalid={unreadable}
+        aria-describedby={unreadable ? errorId : undefined}
+        value={typed ?? listing.price.toFixed(2)}
+        onFocus={(event) => event.currentTarget.select()}
+        onChange={(event) => {
+          setTyped(event.target.value);
+          setUnreadable(false);
+        }}
+        onBlur={save}
+        onKeyDown={onKeyDown}
+        className={`absolute inset-0 size-full bg-transparent pr-4 pb-6 pl-9 text-right text-xl font-bold tabular-nums -outline-offset-3 hover:bg-white focus:bg-white aria-invalid:outline-red ${update.isPending ? 'opacity-60' : ''}`}
+      />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 left-4 flex items-center pb-6 text-xl text-soft"
+      >
+        ₱
+      </span>
+      <span className="pointer-events-none absolute right-4 bottom-2.5 text-sm whitespace-nowrap">
+        {unreadable ? (
+          <span id={errorId} role="alert" className="font-semibold text-red">
+            Type a price like 12.50
+          </span>
+        ) : (
+          formatUnitPrice(listing.unitPrice, currency, listing.unit)
+        )}
+      </span>
     </>
   );
 }

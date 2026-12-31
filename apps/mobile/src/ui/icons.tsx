@@ -3,7 +3,7 @@ import { colors } from './theme';
 
 const PATHS = {
   search: 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.3 15.3 20 20',
-  forward: 'm9 5 7 7-7 7',
+  forward: 'M4 12h15M13 6l6 6-6 6',
   back: 'm15 5-7 7 7 7',
   down: 'm6 9.5 6 6 6-6',
   close: 'm6 6 12 12M18 6 6 18',
@@ -26,7 +26,7 @@ export function Icon({ name, color = colors.soft, size = 24 }: { name: IconName;
       viewBox="0 0 24 24"
       fill="none"
       stroke={color}
-      strokeWidth={2.2}
+      strokeWidth={2.4}
       strokeLinecap="round"
       strokeLinejoin="round"
     >
@@ -35,12 +35,12 @@ export function Icon({ name, color = colors.soft, size = 24 }: { name: IconName;
   );
 }
 
-/** A map pin holding a pharmacy cross. The portal uses the same drawing. */
+/** A map pin holding a pharmacy cross, for a green panel. The portal uses the same drawing. */
 export function Mark({ size = 32 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 32 32">
-      <Path fill={colors.green} d="M16 31S27.5 20.6 27.5 12.5a11.5 11.5 0 1 0-23 0C4.5 20.6 16 31 16 31Z" />
-      <Path fill={colors.white} d="M13.7 6h4.6v4.2h4.2v4.6h-4.2V19h-4.6v-4.2H9.5v-4.6h4.2Z" />
+      <Path fill={colors.white} d="M16 31S27.5 20.6 27.5 12.5a11.5 11.5 0 1 0-23 0C4.5 20.6 16 31 16 31Z" />
+      <Path fill={colors.green} d="M13.7 6h4.6v4.2h4.2v4.6h-4.2V19h-4.6v-4.2H9.5v-4.6h4.2Z" />
     </Svg>
   );
 }

@@ -1,20 +1,18 @@
 import { useId, type ComponentProps } from 'react';
 
-/** How every text box in the portal looks. */
-export const inputLook =
-  'w-full rounded-md border border-soft/50 bg-white px-3 py-2.5 placeholder:text-soft aria-invalid:border-red aria-invalid:outline-red';
-
-export function Field({ label, hint, ...input }: ComponentProps<'input'> & { label: string; hint?: string }) {
-  const hintId = useId();
+/** A box as wide as its panel, with its label inside. */
+export function Field({ label, ...input }: ComponentProps<'input'> & { label: string }) {
+  const id = useId();
   return (
-    <label className="block">
-      <span className="mb-1 block font-semibold">{label}</span>
-      <input {...input} aria-describedby={hint && hintId} className={inputLook} />
-      {hint && (
-        <span id={hintId} className="mt-1 block text-sm text-soft">
-          {hint}
-        </span>
-      )}
-    </label>
+    <div className="relative border-b-2 border-ink bg-white">
+      <label htmlFor={id} className="pointer-events-none absolute top-2.5 left-(--edge) text-sm font-semibold">
+        {label}
+      </label>
+      <input
+        id={id}
+        {...input}
+        className="block h-18 w-full bg-transparent px-(--edge) pt-6 text-lg -outline-offset-3 placeholder:text-soft"
+      />
+    </div>
   );
 }

@@ -41,21 +41,21 @@ export function PortalShell({ children }: { children: ReactNode }) {
 
   const pharmacy = me.data.pharmacies[0];
   return (
-    <div className="min-h-dvh md:grid md:grid-cols-[15rem_1fr]">
+    <div className="min-h-dvh xl:grid xl:grid-cols-[var(--menu)_minmax(0,1fr)] xl:grid-rows-[auto_1fr]">
+      <DemoStrip />
       <Navigation me={me.data} pharmacy={pharmacy} />
-      <div className="min-w-0">
-        <DemoStrip />
-        <main className="px-4 py-6 md:px-8 md:py-8">
-          {pharmacy ? (
-            <PharmacyContext value={pharmacy}>
-              {pharmacy.status !== 'verified' && <NotLiveNotice pharmacy={pharmacy} />}
-              <ToastProvider>{children}</ToastProvider>
-            </PharmacyContext>
-          ) : (
-            <p>Your login is not linked to a pharmacy yet. Ask the owner to invite you.</p>
-          )}
-        </main>
-      </div>
+      <main className="min-w-0 xl:col-start-2">
+        {pharmacy ? (
+          <PharmacyContext value={pharmacy}>
+            {pharmacy.status !== 'verified' && <NotLiveNotice pharmacy={pharmacy} />}
+            <ToastProvider>{children}</ToastProvider>
+          </PharmacyContext>
+        ) : (
+          <p className="px-(--edge) py-8 text-lg">
+            Your login is not linked to a pharmacy yet. Ask the owner to invite you.
+          </p>
+        )}
+      </main>
     </div>
   );
 }
@@ -73,30 +73,31 @@ function Navigation({ me, pharmacy }: { me: Me; pharmacy: Pharmacy | undefined }
   });
 
   return (
-    <header className="flex flex-wrap items-center gap-x-6 gap-y-3 border-line bg-white px-4 py-3 max-md:border-b md:sticky md:top-0 md:h-dvh md:flex-col md:items-stretch md:border-r md:px-5 md:py-7">
-      <div>
-        <Logo />
-        <p className="mt-1 text-sm text-soft md:mt-6 md:text-base md:font-semibold md:text-ink">{pharmacy?.name}</p>
+    <header className="flex flex-wrap items-center justify-between bg-green-dark text-white xl:sticky xl:top-0 xl:col-start-1 xl:row-span-2 xl:row-start-1 xl:h-dvh xl:flex-col xl:flex-nowrap xl:items-stretch">
+      <div className="px-(--edge) pt-4 pb-3.5 xl:pt-6 xl:pb-9">
+        <Logo onDark className="max-xl:text-base xl:text-xl" />
+        <p className="mt-1.5 font-display text-2xl leading-[0.88] xl:mt-10 xl:text-[2.4rem]">{pharmacy?.name}</p>
       </div>
-      <nav className="order-last flex w-full gap-1 md:order-none md:flex-col">
+      <nav className="order-last grid w-full grid-cols-2 xl:order-none xl:grid-cols-1">
         {PAGES.map(({ href, label }) => (
           <Link
             key={href}
             href={href}
             aria-current={path.startsWith(href) ? 'page' : undefined}
-            className="rounded-md px-3 py-2 font-semibold text-soft hover:bg-ground aria-[current=page]:bg-green-tint aria-[current=page]:text-green-dark"
+            className="flex h-14 items-center px-(--edge) text-lg font-bold -outline-offset-6 outline-white hover:bg-green aria-[current=page]:bg-mango aria-[current=page]:text-ink aria-[current=page]:outline-ink"
           >
             {label}
           </Link>
         ))}
       </nav>
-      <div className="ml-auto text-right md:mt-auto md:ml-0 md:text-left">
-        <p className="max-md:hidden">{me.name}</p>
+      <div aria-hidden className="banig grow [--mat:calc(var(--menu)*7/12)] max-xl:hidden" />
+      <div className="px-(--edge) xl:py-5">
+        <p className="max-xl:hidden">{me.name}</p>
         <button
           type="button"
           onClick={() => signOut.mutate()}
           disabled={signOut.isPending}
-          className="font-semibold text-green underline-offset-4 hover:underline"
+          className="py-2 font-semibold underline underline-offset-4 outline-white hover:no-underline"
         >
           Sign out
         </button>
@@ -107,7 +108,7 @@ function Navigation({ me, pharmacy }: { me: Me; pharmacy: Pharmacy | undefined }
 
 function NotLiveNotice({ pharmacy }: { pharmacy: Pharmacy }) {
   return (
-    <p className="mb-6 rounded-lg bg-amber-tint px-4 py-3 text-amber">
+    <p className="bg-amber px-(--edge) py-4 text-lg text-white">
       <strong>{pharmacy.status === 'pending' ? 'Waiting for approval.' : 'Suspended.'}</strong> Shoppers can’t see{' '}
       {pharmacy.name} in search{pharmacy.status === 'pending' ? ' yet' : ''}.
     </p>

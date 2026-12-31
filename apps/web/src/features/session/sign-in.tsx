@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
 import { isDemo } from '@/lib/site';
+import { Icon } from '@/ui/icon';
 import { Logo } from '@/ui/logo';
 import { LoadState } from '@/ui/load-state';
 import { DemoStrip } from './demo-strip';
@@ -22,49 +23,66 @@ export function SignIn() {
     },
   });
 
+  const accounts = options.data?.sampleAccounts ?? [];
   return (
     <div className="flex min-h-dvh flex-col">
       <DemoStrip />
-      <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-5 py-10">
-        <Link href="/" className="self-start" aria-label="PharmaL, back to the front page">
-          <Logo />
-        </Link>
-        <h1 className="mt-6 text-3xl font-bold tracking-tight">Sign in to your pharmacy</h1>
-
-        {!options.data && <LoadState query={options} label="Loading sign-in" />}
-        {options.data && options.data.sampleAccounts.length > 0 && (
-          <>
-            <p className="mt-2 text-soft">Choose a sample owner to see the portal as they would.</p>
-            <ul className="mt-6 divide-y divide-line overflow-hidden rounded-lg border border-line bg-white">
-              {options.data.sampleAccounts.map((account) => (
-                <li key={account.email}>
-                  <button
-                    type="button"
-                    disabled={signIn.isPending}
-                    onClick={() => signIn.mutate(account.email)}
-                    className="flex w-full items-baseline justify-between gap-4 px-4 py-3.5 text-left -outline-offset-3 hover:bg-green-tint disabled:opacity-60"
-                  >
-                    <span className="font-semibold">{account.pharmacy}</span>
-                    <span className="text-soft">{account.name}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-4 text-sm text-soft">
-              {isDemo
-                ? 'This is a demo, so there is no password. The pharmacies and owners are made up.'
-                : 'These accounts need no password and work only while the database runs on this computer.'}
-            </p>
-          </>
-        )}
-        {options.data?.sampleAccounts.length === 0 && (
-          <p className="mt-2 text-soft">Sign-in is not set up on this site yet.</p>
-        )}
-        {signIn.isError && (
-          <p role="alert" className="mt-4 text-red">
-            Could not sign you in. {explainError(signIn.error).title}
+      <main className="grid flex-1 max-lg:grid-rows-[auto_1fr] lg:grid-cols-[5fr_auto_6fr]">
+        <div className="flex flex-col bg-mango">
+          <Link href="/" className="m-(--edge) self-start outline-ink" aria-label="PharmaL, back to the front page">
+            <Logo />
+          </Link>
+          <h1 className="mt-auto px-(--edge) pt-8">
+            <span
+              lang="fil"
+              className="block font-display text-[clamp(3.75rem,7.6vw,9rem)] leading-[0.84] *:whitespace-nowrap"
+            >
+              <span>Alin ang</span> <br />
+              <span>botika mo?</span>
+            </span>
+            <span className="mt-4 block text-2xl font-bold">Sign in to your pharmacy</span>
+          </h1>
+          <p className="max-w-[44ch] px-(--edge) pt-2 pb-8 text-lg text-pretty">
+            {accounts.length > 0 &&
+              (isDemo
+                ? 'Choose an owner to see the portal as they would. This is a demo, so there is no password.'
+                : 'These accounts need no password and work only while the database runs on this computer.')}
           </p>
-        )}
+        </div>
+
+        <div aria-hidden className="banig w-(--mat) [--mat:max(3.75rem,5vw)] max-lg:hidden" />
+
+        <div className="flex flex-col bg-white">
+          {!options.data && <LoadState query={options} label="Loading sign-in" />}
+          {options.data && accounts.length === 0 && (
+            <p className="px-(--edge) py-8 text-lg">Sign-in is not set up on this site yet.</p>
+          )}
+          <ul className="grid flex-1 auto-rows-fr divide-y-2 divide-ink">
+            {accounts.map((account) => (
+              <li key={account.email} className="grid">
+                <button
+                  type="button"
+                  disabled={signIn.isPending}
+                  onClick={() => signIn.mutate(account.email)}
+                  className="flex min-h-20 items-center gap-4 px-(--edge) py-3 text-left -outline-offset-6 outline-ink hover:bg-mango disabled:opacity-60"
+                >
+                  <span className="grow">
+                    <span className="block font-display text-[clamp(1.9rem,3vw,3.25rem)] leading-[0.9]">
+                      {account.pharmacy}
+                    </span>
+                    <span className="mt-1 block text-lg">{account.name}</span>
+                  </span>
+                  <Icon name="arrow" className="size-7" />
+                </button>
+              </li>
+            ))}
+          </ul>
+          {signIn.isError && (
+            <p role="alert" className="bg-red px-(--edge) py-4 text-lg text-white">
+              Could not sign you in. {explainError(signIn.error).title}
+            </p>
+          )}
+        </div>
       </main>
     </div>
   );

@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
+import { Icon } from './icon';
 
 export interface Toast {
   message: string;
@@ -10,7 +11,7 @@ export interface Toast {
 }
 
 const SHOWN_FOR = 8000;
-const TONES = { plain: 'bg-ink text-white', warning: 'bg-amber text-white', error: 'bg-red text-white' };
+const TONES = { plain: 'bg-ink', warning: 'bg-amber', error: 'bg-red' };
 
 const ToastContext = createContext<(toast: Toast) => void>(() => {});
 
@@ -32,11 +33,11 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     return () => clearTimeout(timer);
   }, [toast, held]);
 
-  const button = 'rounded px-3 py-1.5 font-semibold outline-white hover:bg-white/15';
   return (
     <ToastContext value={show}>
       {children}
-      <div role="status" className="pointer-events-none fixed inset-x-0 bottom-4 z-10 flex justify-center px-4">
+      {/* A band along the bottom of the window, beside the menu. */}
+      <div role="status" className="fixed right-0 bottom-0 left-(--menu) z-10">
         {toast && (
           <div
             key={toast.id}
@@ -44,9 +45,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             onPointerLeave={() => setHeld(false)}
             onFocus={() => setHeld(true)}
             onBlur={() => setHeld(false)}
-            className={`toast pointer-events-auto flex items-center gap-2 rounded-lg py-2 pr-2 pl-4 shadow-lg ${TONES[toast.tone ?? 'plain']}`}
+            className={`rise flex items-stretch text-lg leading-tight font-semibold text-white ${TONES[toast.tone ?? 'plain']}`}
           >
-            <p className="py-1">{toast.message}</p>
+            <p className="flex min-h-16 grow items-center px-(--edge) py-3">{toast.message}</p>
             {toast.action && (
               <button
                 type="button"
@@ -54,13 +55,18 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                   hide();
                   toast.action?.run();
                 }}
-                className={`${button} underline underline-offset-4`}
+                className="bg-mango px-(--edge) font-bold text-ink -outline-offset-6 outline-ink hover:bg-white"
               >
                 {toast.action.label}
               </button>
             )}
-            <button type="button" onClick={hide} className={button}>
-              Close
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={hide}
+              className="grid w-16 shrink-0 place-items-center -outline-offset-6 outline-white hover:bg-white/15"
+            >
+              <Icon name="close" className="size-6" />
             </button>
           </div>
         )}

@@ -5,20 +5,21 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useArea, type Area } from '@/features/area/area';
-import { AreaButton } from '@/features/area/area-button';
+import { TopBar } from '@/features/area/top-bar';
 import { api } from '@/lib/api';
 import { useCatalogue } from '@/lib/queries';
 import { Button } from '@/ui/button';
 import { Choices } from '@/ui/choices';
 import { Icon } from '@/ui/icons';
 import { LoadError } from '@/ui/load-error';
-import { contentWidth, Frame, Screen, ScrollingPage } from '@/ui/screen';
-import { Text } from '@/ui/text';
-import { colors, GUTTER, useIsWide } from '@/ui/theme';
+import { Message } from '@/ui/message';
+import { Frame, ScrollingPage } from '@/ui/screen';
+import { headlineSize, Text } from '@/ui/text';
+import { colors, GUTTER, useIsWide, useSideWidth } from '@/ui/theme';
 import { FilterSheet } from './filter-sheet';
 import { countFilters, NO_FILTERS, type Filters } from './filters';
-import { OfferCard } from './offer-card';
 import OfferMap from './offer-map';
+import { OfferRow } from './offer-row';
 
 export function ResultsScreen({ slug }: { slug: string }) {
   const catalogue = useCatalogue();
@@ -28,13 +29,18 @@ export function ResultsScreen({ slug }: { slug: string }) {
 
   const failed = [catalogue, cities].find((query) => !query.data && query.isError);
   return (
-    <Screen>
-      <TopBar />
-      {failed?.error && <LoadError error={failed.error} onRetry={() => void failed.refetch()} />}
-      {!catalogue.data && !failed && <Text variant="soft">Loading</Text>}
-      {catalogue.data && !medicine && <Text>This medicine is not in the list. Search for it again.</Text>}
-      {medicine && cities.data && <Text>No pharmacies have joined PharmaL yet.</Text>}
-    </Screen>
+    <Frame>
+      <BackBar />
+      {failed?.error ? (
+        <LoadError error={failed.error} onRetry={() => void failed.refetch()} />
+      ) : (
+        <Message>
+          {!catalogue.data && <Text>Loading</Text>}
+          {catalogue.data && !medicine && <Text>This medicine is not in the list. Search for it again.</Text>}
+          {medicine && cities.data && <Text>No pharmacies have joined PharmaL yet.</Text>}
+        </Message>
+      )}
+    </Frame>
   );
 }
 
@@ -44,13 +50,14 @@ function Results({ medicine, area }: { medicine: Medicine; area: Area }) {
   const [view, setView] = useState<'list' | 'map'>('list');
   const [selected, setSelected] = useState<{ branchId: string; fromMap: boolean }>();
   const wide = useIsWide();
+  const sideWidth = useSideWidth();
   const insets = useSafeAreaInsets();
   const { all, ofKind, offers } = useOffers(medicine, area, filters);
 
   const found = offers.data ?? [];
   const lowest = Math.min(...found.map((offer) => offer.unitPrice));
   const isLowest = (offer: Offer) => found.length > 1 && offer.unitPrice === lowest;
-  // The map always has one offer picked out, so its card is never empty.
+  // The map always has one offer picked out, so there is always one below it.
   const picked = found.find((offer) => offer.branchId === selected?.branchId) ?? (wide ? undefined : found[0]);
 
   const filterButton = <FilterButton count={countFilters(filters)} onPress={() => setFiltering(true)} />;
@@ -61,7 +68,9 @@ function Results({ medicine, area }: { medicine: Medicine; area: Area }) {
   ) : offers.isError ? (
     <LoadError error={offers.error} onRetry={() => void offers.refetch()} />
   ) : (
-    <Text variant="soft">Looking for pharmacies</Text>
+    <Message>
+      <Text>Looking for pharmacies</Text>
+    </Message>
   );
   const map = (
     <OfferMapPane
@@ -86,24 +95,13 @@ function Results({ medicine, area }: { medicine: Medicine; area: Area }) {
   if (view === 'map' && !wide) {
     return (
       <Frame>
-        <View style={[contentWidth, styles.mapTop]}>
-          <TopBar />
-          <View style={styles.controls}>
-            <View style={styles.fill}>
-              <Text variant="heading" role="heading" aria-level={1}>
-                {medicine.name}
-              </Text>
-              <Text variant="soft">
-                {medicine.strength} {medicine.form}
-              </Text>
-            </View>
-            {filterButton}
-          </View>
+        <BackBar />
+        <View style={styles.controls}>
+          <MedicineHeading medicine={medicine} short />
+          {filterButton}
         </View>
         {map}
-        <View style={[contentWidth, styles.mapCard]}>
-          {message || (picked && <OfferCard offer={picked} isLowest={isLowest(picked)} />)}
-        </View>
+        {message || (picked && <OfferRow offer={picked} isLowest={isLowest(picked)} />)}
         <ViewSwitch view={view} onChange={setView} />
         {sheet}
       </Frame>
@@ -111,46 +109,51 @@ function Results({ medicine, area }: { medicine: Medicine; area: Area }) {
   }
 
   const list = (
-    <ScrollingPage>
-      <TopBar />
-      <MedicineHeading medicine={medicine} />
-      <View style={styles.controls}>
-        <Choices
-          joined
-          label="Sort by"
-          value={filters.sort}
-          onChange={(sort) => setFilters({ ...filters, sort })}
-          options={[
-            { value: 'nearest', label: 'Nearest' },
-            { value: 'cheapest', label: 'Cheapest' },
-          ]}
-        />
-        {filterButton}
-      </View>
-      {message || (
-        <View style={[styles.offers, offers.isPlaceholderData && styles.refreshing]}>
-          <Text variant="soft" role="status">
-            {found.length === 1 ? '1 pharmacy has it' : `${found.length} pharmacies have it`} near {area.name}
-          </Text>
-          {found.map((offer) => (
-            <ListedOffer
-              key={offer.branchId}
-              offer={offer}
-              isLowest={isLowest(offer)}
-              selected={wide && offer.branchId === picked?.branchId}
-              bringIntoView={selected?.fromMap ?? false}
-              onPoint={() => setSelected({ branchId: offer.branchId, fromMap: false })}
+    <>
+      <BackBar />
+      <ScrollingPage>
+        <View style={styles.top}>
+          <MedicineHeading medicine={medicine} />
+          <View style={styles.controls}>
+            <Choices
+              bar="dark"
+              label="Sort by"
+              value={filters.sort}
+              onChange={(sort) => setFilters({ ...filters, sort })}
+              options={[
+                { value: 'nearest', label: 'Nearest' },
+                { value: 'cheapest', label: 'Cheapest' },
+              ]}
+              style={styles.sort}
             />
-          ))}
+            {filterButton}
+          </View>
         </View>
-      )}
-    </ScrollingPage>
+        {message || (
+          <View style={offers.isPlaceholderData && styles.refreshing}>
+            <Text variant="strong" role="status" style={styles.count}>
+              {found.length === 1 ? '1 pharmacy has it' : `${found.length} pharmacies have it`} near {area.name}
+            </Text>
+            {found.map((offer) => (
+              <ListedOffer
+                key={offer.branchId}
+                offer={offer}
+                isLowest={isLowest(offer)}
+                selected={wide && offer.branchId === picked?.branchId}
+                bringIntoView={selected?.fromMap ?? false}
+                onPoint={() => setSelected({ branchId: offer.branchId, fromMap: false })}
+              />
+            ))}
+          </View>
+        )}
+      </ScrollingPage>
+    </>
   );
   return (
     <Frame>
       {wide ? (
         <View style={[styles.sideBySide, { paddingBottom: insets.bottom }]}>
-          <View style={styles.side}>{list}</View>
+          <View style={{ width: sideWidth }}>{list}</View>
           {map}
         </View>
       ) : (
@@ -187,34 +190,39 @@ function offersQuery({ id: medicineId }: Medicine, { lat, lng }: Area, filters: 
   return { queryKey: ['offers', search], queryFn: () => api.searchOffers(search) };
 }
 
-function TopBar() {
+function BackBar() {
   return (
-    <View style={styles.topBar}>
+    <TopBar>
       <Pressable
         role="link"
         onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
         style={({ pressed }) => [styles.back, pressed && styles.pressed]}
       >
-        <Icon name="back" color={colors.green} size={22} />
-        <Text variant="strong" style={styles.greenText}>
+        <Icon name="back" color={colors.white} size={24} />
+        <Text variant="strong" style={styles.white}>
           Search
         </Text>
       </Pressable>
-      <AreaButton />
-    </View>
+    </TopBar>
   );
 }
 
-function MedicineHeading({ medicine }: { medicine: Medicine }) {
+/** Over the map it is one line high where it can be, to leave the map its room. */
+function MedicineHeading({ medicine, short = false }: { medicine: Medicine; short?: boolean }) {
+  const { name, strength, form, needsPrescription } = medicine;
+  const long = name.length > 32;
+  const size = short ? (long ? 22 : 27) : long ? 32 : name.length > 16 ? 40 : 52;
   return (
-    <View style={styles.heading}>
-      <Text variant="title" role="heading" aria-level={1}>
-        {medicine.name}
+    <View style={[styles.heading, short && styles.headingShort]}>
+      <Text variant="headline" role="heading" aria-level={1} style={[headlineSize(size), styles.white]}>
+        {name}
       </Text>
-      <Text variant="heading">
-        {medicine.strength} {medicine.form}
+      <Text variant={short ? 'body' : 'heading'} style={styles.white}>
+        {strength} {form}
       </Text>
-      <Text variant="soft">{medicine.needsPrescription ? 'Prescription needed' : 'No prescription needed'}</Text>
+      {!short && (
+        <Text style={styles.white}>{needsPrescription ? 'Prescription needed' : 'No prescription needed'}</Text>
+      )}
     </View>
   );
 }
@@ -225,12 +233,17 @@ function FilterButton({ count, onPress }: { count: number; onPress: () => void }
       role="button"
       aria-label={count > 0 ? `Filters, ${count} on` : 'Filters'}
       onPress={onPress}
-      style={({ pressed }) => [styles.filterButton, count > 0 && styles.filterButtonOn, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.filterButton, pressed && styles.pressed]}
     >
-      <Icon name="filters" color={colors.greenDark} size={20} />
-      <Text variant="strong" style={styles.greenText}>
-        {count > 0 ? `Filters (${count})` : 'Filters'}
+      {count === 0 && <Icon name="filters" color={colors.white} size={22} />}
+      <Text variant="strong" style={styles.white}>
+        {count > 0 ? 'Filters ' : 'Filters' /* The space keeps the number from sticking to the word. */}
       </Text>
+      {count > 0 && (
+        <View style={styles.filterCount}>
+          <Text variant="strong">{count}</Text>
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -238,42 +251,44 @@ function FilterButton({ count, onPress }: { count: number; onPress: () => void }
 function ViewSwitch({ view, onChange }: { view: 'list' | 'map'; onChange: (view: 'list' | 'map') => void }) {
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.viewSwitch, { paddingBottom: insets.bottom + 8 }]}>
-      <Choices
-        joined
-        label="Show pharmacies as"
-        value={view}
-        onChange={onChange}
-        options={[
-          { value: 'list', label: 'List', icon: 'list' },
-          { value: 'map', label: 'Map', icon: 'map' },
-        ]}
-        style={styles.viewSwitchChoices}
-      />
-    </View>
+    <Choices
+      bar="light"
+      label="Show pharmacies as"
+      value={view}
+      onChange={onChange}
+      options={[
+        { value: 'list', label: 'List', icon: 'list' },
+        { value: 'map', label: 'Map', icon: 'map' },
+      ]}
+      style={[styles.viewSwitch, { marginBottom: insets.bottom }]}
+    />
   );
 }
 
 function NothingFound({ area, filters, onClear }: { area: Area; filters: Filters; onClear: () => void }) {
   if (countFilters(filters) > 0) {
     return (
-      <View style={styles.message}>
-        <Text>No pharmacy near {area.name} matches these filters.</Text>
+      <View>
+        <Message>
+          <Text>No pharmacy near {area.name} matches these filters.</Text>
+        </Message>
         <Button label="Clear filters" onPress={onClear} />
       </View>
     );
   }
   return (
-    <View style={styles.message}>
-      <Text>
-        No pharmacy within {NO_FILTERS.radiusKm} km of {area.name} has this in stock.
-      </Text>
+    <View>
+      <Message>
+        <Text>
+          No pharmacy within {NO_FILTERS.radiusKm} km of {area.name} has this in stock.
+        </Text>
+      </Message>
       <Button label="Search another medicine" onPress={() => router.replace('/')} />
     </View>
   );
 }
 
-/** Pointing at a card picks out its pin, and picking a pin brings its card into view. */
+/** Pointing at a row picks out its pin, and picking a pin brings its row into view. */
 function ListedOffer({
   offer,
   isLowest,
@@ -287,15 +302,15 @@ function ListedOffer({
   bringIntoView: boolean;
   onPoint: () => void;
 }) {
-  const card = useRef<ComponentRef<typeof View>>(null);
+  const row = useRef<ComponentRef<typeof View>>(null);
   useEffect(() => {
-    // Only browsers have scrollIntoView, and only wide screens select a listed card.
+    // Only browsers have scrollIntoView, and only wide screens select a listed row.
     if (!selected || !bringIntoView) return;
-    (card.current as Partial<Element> | null)?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    (row.current as Partial<Element> | null)?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
   }, [selected, bringIntoView]);
   return (
-    <View ref={card} onPointerEnter={onPoint}>
-      <OfferCard offer={offer} isLowest={isLowest} selected={selected} />
+    <View ref={row} onPointerEnter={onPoint}>
+      <OfferRow offer={offer} isLowest={isLowest} selected={selected} />
     </View>
   );
 }
@@ -337,35 +352,39 @@ function OfferMapPane({ offers, area, selected, onSelect }: OfferMapPaneProps) {
 }
 
 const styles = StyleSheet.create({
-  topBar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  back: { flexDirection: 'row', alignItems: 'center', minHeight: 44, marginLeft: -6, paddingRight: 10 },
-  greenText: { color: colors.greenDark },
-  pressed: { opacity: 0.6 },
-  heading: { marginTop: 10, marginBottom: 18, gap: 2 },
-  controls: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
-  fill: { flex: 1 },
-  filterButton: {
+  white: { color: colors.white },
+  pressed: { backgroundColor: colors.greenDark },
+  back: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 7,
-    minHeight: 48,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: colors.line,
-    paddingHorizontal: 14,
-    backgroundColor: colors.white,
+    alignSelf: 'stretch',
+    gap: 6,
+    paddingLeft: GUTTER - 7,
+    paddingRight: GUTTER,
+    outlineOffset: -5,
   },
-  filterButtonOn: { borderColor: colors.green, backgroundColor: colors.greenTint },
-  offers: { gap: 12, marginTop: 18 },
+  top: { backgroundColor: colors.green },
+  heading: { gap: 3, paddingHorizontal: GUTTER, paddingTop: 12, paddingBottom: 18 },
+  headingShort: { flex: 2, gap: 0, paddingTop: 2, paddingBottom: 12 },
+  controls: { flexDirection: 'row', backgroundColor: colors.green },
+  sort: { flex: 2 },
+  filterButton: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    minHeight: 58,
+    maxWidth: 220,
+    backgroundColor: colors.ink,
+    outlineOffset: -5,
+  },
+  filterCount: { minWidth: 26, alignItems: 'center', borderRadius: 13, backgroundColor: colors.mango },
+  count: { paddingHorizontal: GUTTER, paddingVertical: 14 },
   refreshing: { opacity: 0.6 },
-  message: { gap: 16, paddingTop: 20 },
-  mapTop: { paddingTop: 12, paddingBottom: 12, gap: 6 },
   map: { flex: 1, minHeight: 160, backgroundColor: colors.line },
   noMap: { justifyContent: 'center', padding: GUTTER },
   webView: { flex: 1, backgroundColor: colors.line },
-  mapCard: { paddingTop: 12, paddingBottom: 12 },
   sideBySide: { flex: 1, flexDirection: 'row' },
-  side: { width: 480 },
-  viewSwitch: { paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.white },
-  viewSwitchChoices: { width: 240, alignSelf: 'center' },
+  viewSwitch: { borderTopWidth: 2, borderTopColor: colors.ink },
 });

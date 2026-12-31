@@ -14,17 +14,20 @@ interface ChoicesProps<T> {
   options: Option<T>[];
   value: T;
   onChange: (value: T) => void;
-  /** Drawn as one control. For two or three short options. */
-  joined?: boolean;
+  /** Two or three short options that share one bar, light or dark. Others lie in rows, like bricks. */
+  bar?: 'light' | 'dark';
   style?: StyleProp<ViewStyle>;
 }
 
 /** Pick exactly one. */
-export function Choices<const T>({ label, options, value, onChange, joined = false, style }: ChoicesProps<T>) {
+export function Choices<const T>({ label, options, value, onChange, bar, style }: ChoicesProps<T>) {
+  const [plain, plainText] =
+    bar === 'dark' ? [colors.greenDark, colors.white] : [bar ? colors.white : colors.greenTint, colors.ink];
   return (
-    <View role="radiogroup" aria-label={label} style={[joined ? styles.joined : styles.separate, style]}>
+    <View role="radiogroup" aria-label={label} style={[styles.row, !bar && styles.bricks, style]}>
       {options.map((option) => {
         const chosen = option.value === value;
+        const color = chosen ? colors.ink : plainText;
         return (
           <Pressable
             key={option.label}
@@ -35,10 +38,10 @@ export function Choices<const T>({ label, options, value, onChange, joined = fal
             onKeyDown={(event) => {
               if (event.nativeEvent.key === ' ') onChange(option.value);
             }}
-            style={[styles.option, joined ? styles.joinedOption : styles.separateOption, chosen && styles.chosen]}
+            style={[styles.option, bar && styles.inBar, { backgroundColor: chosen ? colors.mango : plain }]}
           >
-            {option.icon && <Icon name={option.icon} size={20} color={chosen ? colors.white : colors.greenDark} />}
-            <Text variant="strong" style={chosen ? styles.chosenText : styles.text}>
+            {option.icon && <Icon name={option.icon} size={22} color={color} />}
+            <Text variant="strong" style={{ color }}>
               {option.label}
             </Text>
           </Pressable>
@@ -49,12 +52,17 @@ export function Choices<const T>({ label, options, value, onChange, joined = fal
 }
 
 const styles = StyleSheet.create({
-  joined: { flexDirection: 'row', borderRadius: 12, padding: 3, backgroundColor: colors.greenTint },
-  separate: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  option: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7, paddingHorizontal: 14 },
-  joinedOption: { flexGrow: 1, minHeight: 42, borderRadius: 9 },
-  separateOption: { minHeight: 44, borderRadius: 10, backgroundColor: colors.greenTint },
-  chosen: { backgroundColor: colors.green },
-  text: { color: colors.greenDark },
-  chosenText: { color: colors.white },
+  row: { flexDirection: 'row' },
+  bricks: { flexWrap: 'wrap', gap: 2 },
+  option: {
+    flexDirection: 'row',
+    flexGrow: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    minHeight: 54,
+    paddingHorizontal: 14,
+    outlineOffset: -5,
+  },
+  inBar: { flexBasis: 0, minHeight: 58, paddingHorizontal: 8 },
 });

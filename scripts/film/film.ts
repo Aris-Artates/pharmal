@@ -203,7 +203,7 @@ const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Where the app and the portal sit on the set. */
 const APP = { x: 12, y: 52 };
-const PORTAL = { x: 700, y: 116 };
+const PORTAL = { x: 710, y: 116 };
 
 async function boxOf(target: Locator, origin: Spot) {
   await untilShown(target);
@@ -304,17 +304,18 @@ async function tell(film: Film, page: Page): Promise<void> {
   film.caption('Pharmacies set their own prices');
   const field = portal.getByRole('textbox', { name: 'Price of Paracetamol' }).last();
   const fieldBox = await boxOf(field, PORTAL);
-  film.look({ x: 1075, y: 425, width: 800 }, 1800);
+  film.look({ x: 1110, y: 440, width: 880 }, 1800);
   await film.play(2300);
   // From the medicine's name to its price.
   const name = await boxOf(portal.getByText('Paracetamol', { exact: true }), PORTAL);
   const [left, right] = [name.x - name.width / 2, fieldBox.x + fieldBox.width / 2];
   film.look({ x: (left + right) / 2, y: fieldBox.y + 30, width: right - left + 64 }, 1100);
-  film.point('mouse', { x: fieldBox.x + 12, y: fieldBox.y }, 1100);
+  film.point('mouse', { x: fieldBox.x - 20, y: fieldBox.y }, 1100);
   await film.play(1250);
   await film.tap(() => field.evaluate((element) => (element as HTMLElement).focus()));
-  film.point('mouse', { x: fieldBox.x + 110, y: fieldBox.y + 60 }, 500);
-  await film.play(300);
+  film.point('mouse', { x: fieldBox.x + 20, y: fieldBox.y + 90 }, 700);
+  film.look({ x: fieldBox.x - 40, y: fieldBox.y + 24, width: 400 }, 1000);
+  await film.play(500);
   for (const letter of '11.50') {
     await page.keyboard.type(letter);
     await film.play(130);
@@ -323,9 +324,10 @@ async function tell(film: Film, page: Page): Promise<void> {
   await page.keyboard.press('Enter');
   await pause(60);
   await film.play(200);
-  const toast = await boxOf(portal.getByText('Paracetamol is now ₱11.50.'), PORTAL);
-  film.look({ x: toast.x + 60, y: Math.min(toast.y - 120, 640), width: 560 }, 1000);
-  await film.play(1700);
+  // The message along the bottom, with the new price still in view.
+  await untilShown(portal.getByText('Paracetamol is now ₱11.50.'));
+  film.look({ x: (left + right) / 2, y: 540, width: right - left + 64 }, 1000);
+  await film.play(1900);
   film.putAway('mouse');
 
   film.caption('Shoppers see the change right away');
@@ -383,11 +385,12 @@ async function run(plan: number[], first: number, last: number, onFrame: (png: B
   await context.route('**/film-stage', async (route) =>
     route.fulfill({ body: await readFile(new URL('stage.html', here)), contentType: 'text/html' }),
   );
-  await context.route('**/film-font.ttf', async (route) =>
-    route.fulfill({
-      path: fileURLToPath(new URL('../../apps/mobile/assets/fonts/AtkinsonHyperlegibleNext-700.ttf', here)),
-    }),
-  );
+  const fonts = { 'film-font': 'AtkinsonHyperlegibleNext-700', 'film-headline': 'PharmaLHeadline' };
+  for (const [name, file] of Object.entries(fonts)) {
+    await context.route(`**/${name}.ttf`, async (route) =>
+      route.fulfill({ path: fileURLToPath(new URL(`../../apps/mobile/assets/fonts/${file}.ttf`, here)) }),
+    );
+  }
   const page = await context.newPage();
   page.on('pageerror', (error) => console.error('Error in the page:', error.message));
   await page.clock.install();
@@ -410,7 +413,9 @@ async function run(plan: number[], first: number, last: number, onFrame: (png: B
       head.append(Object.assign(document.createElement('style'), { textContent: css }));
     });
   }
-  await page.evaluate(() => document.fonts.load('700 16px Atkinson'));
+  await page.evaluate(() =>
+    Promise.all(['700 16px Atkinson', '32px Headline'].map((font) => document.fonts.load(font))),
+  );
   await page.clock.pauseAt(Date.now() + 60_000);
 
   const tools = await context.newCDPSession(page);

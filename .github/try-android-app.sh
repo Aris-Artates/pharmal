@@ -42,15 +42,15 @@ tap() {
 # An app that freezes is then closed, so if it is this one, the check still fails.
 adb shell settings put global hide_error_dialogs 1
 
-adb shell cmd uimode night yes # the app stays light, so a phone in dark mode is the harder case
+adb shell cmd uimode night yes # the app has one look, so a phone in dark mode is the harder case
 adb install "$1"
 adb shell am start -W -n "$app/.MainActivity"
 expect 'Find a medicine near Manila'
 picture 1-search
 
-# The app is light, so the clock and the battery on top of it have to be dark.
-if ! adb shell dumpsys window "$app" | grep 'apr=.*LIGHT_STATUS_BARS'; then
-  echo 'The clock and the battery are white on a light screen'
+# The top of the app is dark, so the clock and the battery on it have to be white.
+if adb shell dumpsys window "$app" | grep 'apr=.*LIGHT_STATUS_BARS'; then
+  echo 'The clock and the battery are black on a dark screen'
   exit 1
 fi
 

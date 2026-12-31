@@ -10,13 +10,13 @@ export function DemoStrip() {
     resetDemo();
     window.location.assign(`${basePath}/portal/sign-in/`);
   }
-  const link = 'font-semibold underline underline-offset-4 hover:no-underline';
+  const link = 'font-semibold underline underline-offset-4 outline-white hover:no-underline';
   return (
     <aside
       aria-label="About this demo"
-      className="flex flex-wrap items-baseline justify-center gap-x-5 gap-y-1 bg-amber-tint px-4 py-2 text-sm text-amber"
+      className="flex flex-wrap items-baseline gap-x-6 gap-y-1 bg-ink px-(--edge) py-2.5 text-sm text-white xl:col-start-2"
     >
-      <p>Demo with made-up pharmacies. Your changes stay in this browser.</p>
+      <p className="grow">Demo with made-up pharmacies. Your changes stay in this browser.</p>
       <a href={webAppUrl} target="_blank" className={link}>
         See them in the shopper app
       </a>

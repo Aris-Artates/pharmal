@@ -5,6 +5,7 @@ import { Button } from '@/ui/button';
 import { Choices } from '@/ui/choices';
 import { Sheet } from '@/ui/sheet';
 import { Text } from '@/ui/text';
+import { GUTTER } from '@/ui/theme';
 import { countFilters, DISTANCES, NO_FILTERS, pharmaciesIn, priceSteps, type Filters } from './filters';
 
 interface FilterSheetProps {
@@ -35,15 +36,20 @@ export function FilterSheet({ open, onClose, filters, onChange, all, ofKind, fou
       onClose={onClose}
       footer={
         <>
-          {countFilters(filters) > 0 ? (
-            <Button quiet label="Clear" onPress={() => onChange({ ...NO_FILTERS, sort: filters.sort })} />
-          ) : (
-            <View />
+          {countFilters(filters) > 0 && (
+            <Button
+              quiet
+              label="Clear"
+              onPress={() => onChange({ ...NO_FILTERS, sort: filters.sort })}
+              style={styles.clear}
+            />
           )}
           {found === 0 ? (
-            <Text variant="strong">Nothing matches</Text>
+            <Text variant="heading" style={[styles.show, styles.nothing]}>
+              Nothing matches
+            </Text>
           ) : (
-            <Button label={show(found)} onPress={onClose} />
+            <Button label={show(found)} onPress={onClose} style={styles.show} />
           )}
         </>
       }
@@ -106,10 +112,18 @@ function show(found: number | undefined): string {
 function Group({ label, children }: { label: string; children: ReactNode }) {
   return (
     <View style={styles.group}>
-      <Text variant="strong">{label}</Text>
+      <Text variant="heading" style={styles.label}>
+        {label}
+      </Text>
       {children}
     </View>
   );
 }
 
-const styles = StyleSheet.create({ group: { gap: 10, paddingVertical: 12 } });
+const styles = StyleSheet.create({
+  group: { paddingBottom: 6 },
+  label: { paddingHorizontal: GUTTER, paddingTop: 12, paddingBottom: 8 },
+  clear: { flex: 2 },
+  show: { flex: 5 },
+  nothing: { alignSelf: 'center', paddingHorizontal: GUTTER },
+});

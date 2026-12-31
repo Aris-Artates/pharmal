@@ -79,7 +79,7 @@ function AddItemForm({
     );
 
   return (
-    <form onSubmit={submit} className="grid gap-4">
+    <form onSubmit={submit} className="flex min-h-[32rem] flex-1 basis-0 flex-col">
       <Field
         type="search"
         label="Product"
@@ -87,53 +87,55 @@ function AddItemForm({
         value={search}
         onChange={(event) => setSearch(event.target.value)}
       />
-      <fieldset className="h-60 overflow-y-auto rounded-md border border-line">
+      <fieldset className="min-h-0 min-w-0 flex-1 overflow-y-auto">
         <legend className="sr-only">Products that match</legend>
         {found.map((p) => {
           const listed = listings.filter((l) => isSame(l, p)).map((l) => formatPack(l.units, l.unit));
           return (
             <label
               key={p.id}
-              className="flex cursor-pointer items-baseline gap-3 px-3 py-2.5 hover:bg-ground has-checked:bg-green-tint has-focus-visible:outline-3 has-focus-visible:-outline-offset-3 has-focus-visible:outline-green"
+              className="flex cursor-pointer items-center gap-4 border-b border-ink/25 px-(--edge) py-3 leading-snug hover:bg-ground has-checked:bg-mango has-focus-visible:outline-3 has-focus-visible:-outline-offset-6 has-focus-visible:outline-ink"
             >
               <input
                 type="radio"
                 name="product"
                 checked={product?.id === p.id}
                 onChange={() => setProduct(p)}
-                className="accent-green outline-none"
+                className="size-4.5 shrink-0 accent-ink outline-none"
               />
               <span className="flex-1">
-                <span className="font-semibold">{nameOf(p)}</span>{' '}
-                <span className="text-soft">
+                <span className="text-lg font-bold">{nameOf(p)}</span>{' '}
+                <span className="block">
                   {p.brandName ? `${p.medicine} ` : 'generic '}
                   {p.strength} {p.form}
                 </span>
               </span>
-              {listed.length > 0 && <span className="text-sm text-soft">Listed, {listed.join(' and ')}</span>}
+              {listed.length > 0 && (
+                <span className="w-[13ch] shrink-0 text-right text-sm">Listed, {listed.join(' and ')}</span>
+              )}
             </label>
           );
         })}
-        {found.length === 0 && <p className="p-4 text-soft">No product matches “{search.trim()}”.</p>}
+        {found.length === 0 && <p className="px-(--edge) py-6 text-lg">No product matches “{search.trim()}”.</p>}
       </fieldset>
       {/* A new product brings its own usual pack size. */}
-      <div key={product?.id} className="grid grid-cols-2 gap-4">
+      <div key={product?.id} className="grid grid-cols-2 border-t-2 border-ink *:last:border-l-2">
         <Field name="price" label="Price in pesos" inputMode="decimal" autoComplete="off" placeholder="12.50" />
         <Field
           name="units"
           type="number"
           min={1}
           max={10_000}
-          label={`How many ${product ? formatPack(2, product.unit).replace(/^2 /, '') : 'in the pack'}`}
+          label={product ? `How many ${formatPack(2, product.unit).replace(/^2 /, '')}` : 'Pack size'}
           defaultValue={product?.packSize}
         />
       </div>
       {problem && (
-        <p role="alert" className="text-red">
+        <p role="alert" className="bg-red px-(--edge) py-3 text-lg font-semibold text-white">
           {problem}
         </p>
       )}
-      <div className="flex justify-end gap-3">
+      <div className="grid grid-cols-[2fr_3fr]">
         <Button look="quiet" onClick={onDone}>
           Cancel
         </Button>

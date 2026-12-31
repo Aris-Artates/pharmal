@@ -2,41 +2,44 @@
 
 import { explainError, type Branch } from '@pharmal/contracts';
 import { useState } from 'react';
-import { Badge } from '@/ui/badge';
 import { Button } from '@/ui/button';
+import { Icon } from '@/ui/icon';
 import { LoadState } from '@/ui/load-state';
+import { PanelHeader } from '@/ui/panel-header';
 import { useToast } from '@/ui/toast';
 import { BranchDialog } from './branch-dialog';
 import { useBranches, useSaveBranch } from './use-branches';
 
 const STATUS = {
-  live: { tone: 'green', label: 'Live' },
-  draft: { tone: 'amber', label: 'Draft' },
-  hidden: { tone: 'plain', label: 'Hidden' },
-} as const;
+  live: { label: 'Live', look: 'bg-green text-white' },
+  draft: { label: 'Draft', look: 'bg-cream text-ink' },
+  hidden: { label: 'Hidden', look: 'bg-line text-ink' },
+};
 
 export function Branches() {
   const branches = useBranches();
   const [editing, setEditing] = useState<Branch | 'new'>();
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-3xl font-bold tracking-tight">Branches</h1>
-        {branches.data && <Button onClick={() => setEditing('new')}>Add a branch</Button>}
-      </div>
+      <PanelHeader title="Branches">
+        {branches.data && (
+          <Button look="ink" onClick={() => setEditing('new')} className="justify-between max-sm:w-full sm:min-w-64">
+            Add a branch
+            <Icon name="plus" />
+          </Button>
+        )}
+      </PanelHeader>
       {!branches.data && <LoadState query={branches} label="Loading branches" />}
       {branches.data?.length === 0 && (
-        <p className="mt-6 rounded-lg border border-line bg-white p-6">
+        <p className="px-(--edge) py-8 text-lg">
           Add your first branch and put it on the map, so shoppers can find it.
         </p>
       )}
-      {branches.data && branches.data.length > 0 && (
-        <ul className="mt-6 divide-y divide-line rounded-lg border border-line bg-white">
-          {branches.data.map((branch) => (
-            <BranchRow key={branch.id} branch={branch} onEdit={() => setEditing(branch)} />
-          ))}
-        </ul>
-      )}
+      <ul>
+        {branches.data?.map((branch) => (
+          <BranchRow key={branch.id} branch={branch} onEdit={() => setEditing(branch)} />
+        ))}
+      </ul>
       {editing && (
         <BranchDialog {...(editing !== 'new' && { branch: editing })} onClose={() => setEditing(undefined)} />
       )}
@@ -45,20 +48,22 @@ export function Branches() {
 }
 
 function BranchRow({ branch, onEdit }: { branch: Branch; onEdit: () => void }) {
-  const { tone, label } = STATUS[branch.status];
+  const { label, look } = STATUS[branch.status];
   return (
-    <li className="grid gap-x-6 gap-y-3 px-4 py-4 md:grid-cols-[1fr_7rem_auto] md:items-center md:px-5">
-      <div>
-        <h2 className="flex items-center gap-2.5 text-lg font-semibold">
-          {branch.name} <Badge tone={tone}>{label}</Badge>
-        </h2>
-        <p className="text-soft">
+    <li className="grid grid-cols-3 border-b-2 border-ink bg-white lg:grid-cols-[1fr_8rem_7rem_20rem]">
+      <div className="px-(--edge) py-5 max-lg:col-span-2">
+        <h2 className="font-display text-[2rem] leading-[0.9]">{branch.name}</h2>
+        <p className="mt-1.5 text-lg">
           {branch.addressLine}, {branch.city}
         </p>
         {!branch.pin && <p className="text-amber">Needs a map pin before it can go live</p>}
       </div>
-      <p className="tabular-nums max-md:-mt-2">{branch.listings === 0 ? 'No items' : `${branch.listings} items`}</p>
-      <div className="flex gap-2 md:justify-end">
+      <p className="flex flex-col justify-center px-(--edge) text-right lg:px-0 lg:text-left">
+        <span className="font-display text-[2rem] leading-[0.9]">{branch.listings}</span>{' '}
+        {branch.listings === 1 ? 'item' : 'items'}
+      </p>
+      <p className={`flex items-center px-(--edge) py-2 font-bold lg:justify-center lg:px-2 ${look}`}>{label}</p>
+      <div className="grid auto-cols-fr grid-flow-col max-lg:col-span-2">
         <Button look={branch.pin ? 'quiet' : 'solid'} onClick={onEdit} aria-label={`Edit ${branch.name}`}>
           {branch.pin ? 'Edit' : 'Place the pin'}
         </Button>
@@ -95,7 +100,7 @@ function Visibility({ branch }: { branch: Branch }) {
       disabled={save.isPending}
       onClick={() => change(isLive ? 'hidden' : 'live')}
       aria-label={isLive ? `Hide ${branch.name}` : `Go live with ${branch.name}`}
-      className="min-w-24"
+      className={isLive ? 'border-l-2 border-white' : ''}
     >
       {isLive ? 'Hide' : 'Go live'}
     </Button>

@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { Arrow, block } from './actions';
+import { Icon } from '@/ui/icon';
+import { block } from './actions';
 import portal from './pictures/portal.webp';
 
 export function ForPharmacies() {
@@ -24,15 +25,15 @@ export function ForPharmacies() {
           </ul>
           <Link href="/portal/sign-in" className={`${block} bg-ink text-white outline-white hover:bg-green-dark`}>
             Try the pharmacy portal
-            <Arrow />
+            <Icon name="arrow" />
           </Link>
         </div>
         {/* On a phone, its lower left corner, which has the prices and the question. */}
-        <div className="max-sm:flex max-sm:h-[110vw] max-sm:items-end max-sm:overflow-hidden">
+        <div className="max-sm:flex max-sm:h-[108vw] max-sm:items-end max-sm:overflow-hidden">
           <Image
             src={portal}
             alt="The portal of Makatigbas Pharmacy. It asks whether paracetamol really went from ₱14.25 to ₱1,425.00."
-            className="max-w-none max-sm:w-[150%] sm:size-full sm:object-cover sm:object-left-bottom"
+            className="max-w-none max-sm:w-[152%] sm:size-full sm:object-cover sm:object-left-bottom"
           />
         </div>
       </div>

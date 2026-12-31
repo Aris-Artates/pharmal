@@ -25,10 +25,6 @@
   }
 }
 
-.banig {
-  background: #07523a url('./banig.svg') 0 0 / calc(var(--mat) * 12 / 7);
-}
-
 /* The first section fills the window, whatever its shape. The film is as tall as the window until it would
    take more than half of the width, and the headline is as large as the space next to it allows. */
 .hero {

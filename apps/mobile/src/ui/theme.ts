@@ -11,11 +11,21 @@ export const colors = {
   greenDark: '#07523a',
   greenTint: '#e2f1e9',
   amber: '#844600',
-  amberTint: '#fdefd9',
+  mango: '#ffc83d',
+  cream: '#fff6df',
 };
 
-export const MAX_WIDTH = 560;
+/** From the edge of the screen to its text. Panels themselves reach the edge. */
 export const GUTTER = 20;
 
-/** Wide enough for the list and the map side by side. */
+/** Wide enough for two panels side by side. */
 export const useIsWide = () => useWindowDimensions().width >= 900;
+
+/** How much larger than usual texts may be, on a screen with the room for it. */
+export function useScale() {
+  const { width, height } = useWindowDimensions();
+  return Math.max(1, Math.min(width / 1440, height / 900));
+}
+
+/** The panel on the left of a wide screen. */
+export const useSideWidth = () => Math.min(620, Math.max(420, useWindowDimensions().width * 0.34));

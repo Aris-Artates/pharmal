@@ -83,3 +83,20 @@ test('puts a branch on the map, and then in front of shoppers', async ({ page })
   await expect(page.getByText('Shoppers can find Bajada now.')).toBeVisible();
   await expectAccessible(page);
 });
+
+// The widths where the menu, the table and the panels change their places.
+for (const width of [320, 768, 1024, 1280]) {
+  test(`fits a window ${width} wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const overflow = async () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    await signIn(page, 'Makatigbas Pharmacy');
+    await expect(page.getByRole('textbox', { name: 'Price of Norvasc' }).first()).toBeVisible();
+    expect(await overflow(), 'how far the inventory sticks out').toBeLessThanOrEqual(0);
+    await page.getByRole('button', { name: 'Add an item' }).click();
+    await expect(page.getByRole('radio', { name: /Alaxan FR/ })).toBeInViewport({ ratio: 1 });
+    await page.keyboard.press('Escape');
+    await page.getByRole('link', { name: 'Branches' }).click();
+    await expect(page.getByRole('button', { name: 'Hide Colon' })).toBeVisible();
+    expect(await overflow(), 'how far the branches stick out').toBeLessThanOrEqual(0);
+  });
+}
