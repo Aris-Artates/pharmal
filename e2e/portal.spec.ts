@@ -23,13 +23,15 @@ test('a new price reaches shoppers, and Undo brings the old one back', async ({ 
   await price.fill('18');
   await price.press('Enter');
   await expect(page.getByText('Shabuprofen is now ₱18.00.')).toBeVisible();
+  const undo = page.getByRole('button', { name: 'Undo' });
+  await undo.hover(); // the message stays for as long as the pointer is on it
   await expectAccessible(page);
 
   const shopper = await context.newPage();
   await shopper.goto('app/medicine/ibuprofen-200-mg-capsule');
   await expect(shopper.getByText('₱18.00', { exact: true }).first()).toBeVisible();
 
-  await page.getByRole('button', { name: 'Undo' }).click();
+  await undo.click();
   await expect(price).toHaveValue('20.50');
   await shopper.reload();
   await expect(shopper.getByText('₱20.50', { exact: true }).first()).toBeVisible();
