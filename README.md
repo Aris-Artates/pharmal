@@ -85,7 +85,7 @@ The first start creates the database, so give it a minute or two. Then open:
 
 ### Publishing
 
-GitHub does it. Every push to `main` is checked and then goes to the website. A tag such as `v1.0.1` also builds the Android app, tries it on an emulator and adds it to the releases, signed with the key that [`android-key.ts`](scripts/android-key.ts) made.
+GitHub does it. Every push to `main` is checked and then goes to the website. A tag such as `v1.0.1` also builds the Android app, tries it on an emulator and adds it to the releases. It is signed with the key that every new Android project shares, until [`android-key.ts`](scripts/android-key.ts) makes one for this project.
 
 A live site with the real API needs these settings:
 
