@@ -35,8 +35,14 @@ export const test = base.extend<{ noErrors: void }>({
   ],
 });
 
-/** Checks the page as it is now against the accessibility rules a program can check. */
+/** Checks the page against the accessibility rules a program can check, once nothing on it is still fading in. */
 export async function expectAccessible(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const passing = document
+      .getAnimations()
+      .filter(({ effect }) => effect?.getComputedTiming().iterations !== Infinity);
+    await Promise.allSettled(passing.map(({ finished }) => finished));
+  });
   const { violations } = await new AxeBuilder({ page }).analyze();
   const found = violations.map(
     ({ id, help, nodes }) => `${id}: ${help}, at ${nodes.map((n) => n.target).join(' and ')}`,
