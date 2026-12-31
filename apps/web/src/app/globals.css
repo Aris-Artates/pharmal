@@ -1,0 +1,84 @@
+@import 'tailwindcss';
+
+/* Atkinson Hyperlegible has no peso sign. This is one drawn to match: see scripts/add-peso-sign.py. */
+@font-face {
+  font-family: 'PharmaL Peso';
+  font-weight: 400;
+  unicode-range: U+20B1;
+  src: url('./fonts/peso-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'PharmaL Peso';
+  font-weight: 600;
+  unicode-range: U+20B1;
+  src: url('./fonts/peso-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'PharmaL Peso';
+  font-weight: 700;
+  unicode-range: U+20B1;
+  src: url('./fonts/peso-700.woff2') format('woff2');
+}
+
+/* The same colours as apps/mobile/src/ui/theme.ts */
+@theme {
+  --color-ink: #12211c;
+  --color-soft: #51635c;
+  --color-line: #dbe4df;
+  --color-ground: #f3f7f5;
+  --color-green: #0a6b4a;
+  --color-green-dark: #07523a;
+  --color-green-tint: #e2f1e9;
+  --color-amber: #844600;
+  --color-amber-tint: #fdefd9;
+  --color-mango: #ffc83d;
+  --color-red: #a0291d;
+  --color-red-tint: #fbe8e5;
+
+  /* Atkinson Hyperlegible keeps 0 and O, and 1, l and I, clearly apart. That matters for strengths. */
+  --font-sans: 'Atkinson Hyperlegible Next Variable', 'PharmaL Peso', system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--color-ground);
+    color: var(--color-ink);
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-green);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Rises into place. People who asked for less motion get it at once. */
+  @media (prefers-reduced-motion: no-preference) {
+    .dialog,
+    .dialog::backdrop {
+      transition:
+        opacity 180ms ease-out,
+        translate 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      @starting-style {
+        opacity: 0;
+        translate: 0 16px;
+      }
+    }
+    .dialog::backdrop {
+      @starting-style {
+        translate: none;
+      }
+    }
+    .toast {
+      transition:
+        opacity 160ms ease-out,
+        translate 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+      @starting-style {
+        opacity: 0;
+        translate: 0 12px;
+      }
+    }
+  }
+}
