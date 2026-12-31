@@ -462,11 +462,12 @@ if (isDraft) {
 } else {
   const website = new URL('../../apps/web/public/film/', here);
   const film = ['-i', path('film.mkv')];
-  const readme = 'fps=12,scale=400:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle'; // prettier-ignore
+  const arrival = '0.75'; // GitHub shows some visitors only the GIF's first picture, so it starts with the phone in view
+  const readme = '[0][1]concat,fps=12,scale=400:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle'; // prettier-ignore
   await Promise.all([
     encode([...film, '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '26', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', path('how-it-works.mp4', website)]), // prettier-ignore
     encode(['-ss', '16.5', ...film, '-frames:v', '1', '-c:v', 'libwebp', '-quality', '86', path('how-it-works.webp', website)]), // prettier-ignore
-    encode([...film, '-filter_complex', readme, path('../../docs/how-it-works.gif', here)]),
+    encode(['-ss', arrival, ...film, '-t', arrival, ...film, '-filter_complex', readme, path('../../docs/how-it-works.gif', here)]), // prettier-ignore
   ]);
   await rm(parts, { recursive: true });
 }
