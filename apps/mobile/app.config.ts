@@ -1,20 +1,39 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
+import { AndroidConfig, withAndroidStyles } from 'expo/config-plugins';
 
 const { SITE_BASE_PATH, RELEASE_TAG } = process.env;
 
 /** Everything fixed is in app.json. This adds what depends on the build. */
-export default ({ config }: ConfigContext): ExpoConfig => ({
-  ...(config as ExpoConfig),
-  ...(RELEASE_TAG && {
-    version: RELEASE_TAG.replace(/^v/, ''),
-    android: { ...config.android, versionCode: versionCode(RELEASE_TAG) },
-  }),
-  experiments: {
-    ...config.experiments,
-    // The web version sits next to the landing page, in /app.
-    ...(SITE_BASE_PATH !== undefined && { baseUrl: `${SITE_BASE_PATH}/app` }),
-  },
-});
+export default ({ config }: ConfigContext): ExpoConfig =>
+  withDarkNavigationButtons({
+    ...(config as ExpoConfig),
+    ...(RELEASE_TAG && {
+      version: RELEASE_TAG.replace(/^v/, ''),
+      android: { ...config.android, versionCode: versionCode(RELEASE_TAG) },
+    }),
+    experiments: {
+      ...config.experiments,
+      // The web version sits next to the landing page, in /app.
+      ...(SITE_BASE_PATH !== undefined && { baseUrl: `${SITE_BASE_PATH}/app` }),
+    },
+  });
+
+/**
+ * The app is light, so the phone's own buttons and icons on top of it are dark. That has to be in the Android theme,
+ * because Android goes back to what the theme says when the splash screen closes. For the status bar, the
+ * expo-status-bar plugin in app.json does it.
+ */
+function withDarkNavigationButtons(config: ExpoConfig): ExpoConfig {
+  return withAndroidStyles(config, (android) => {
+    android.modResults = AndroidConfig.Styles.assignStylesValue(android.modResults, {
+      add: true,
+      parent: AndroidConfig.Styles.getAppThemeGroup(),
+      name: 'android:windowLightNavigationBar',
+      value: 'true',
+    });
+    return android;
+  });
+}
 
 /** The number by which Android tells which version is newer: v1.2.3 becomes 10203. */
 function versionCode(tag: string): number {
