@@ -1,0 +1,110 @@
+name: Android app
+
+# A tag such as v1.0.0 builds the app, starts it on an emulator, and publishes it as a release.
+# Started by hand, it does the same without publishing.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  APK: pharmal.apk
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v6
+      - run: npm ci
+      - name: Make the Android project
+        working-directory: apps/mobile
+        env:
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: npx expo prebuild --platform android --no-install
+      - name: Build the app
+        working-directory: apps/mobile/android
+        env:
+          EXPO_PUBLIC_DEMO: '1' # made-up pharmacies on the phone itself, so it needs no server
+        run: |
+          ./gradlew assembleRelease --console=plain
+          mv app/build/outputs/apk/release/app-release.apk "$GITHUB_WORKSPACE/$APK"
+      - name: Sign it with its own key
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::warning::Signed with the key that every new Android project shares. See scripts/android-key.ts."
+            exit 0
+          fi
+          base64 --decode <<< "$KEYSTORE" > "$RUNNER_TEMP/app.keystore"
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort --version-sort | tail -1)
+          "$tools/apksigner" sign --ks "$RUNNER_TEMP/app.keystore" --ks-pass env:KEYSTORE_PASSWORD "$APK"
+          "$tools/apksigner" verify --print-certs "$APK"
+      - run: ls -lh "$APK"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: app
+          path: ${{ env.APK }}
+
+  try:
+    name: Try it on an emulator
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: app
+      - name: Let the emulator use the processor directly
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash .github/try-android-app.sh "$APK"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screenshots
+          path: screenshots
+
+  publish:
+    name: Publish
+    needs: [build, try]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: app
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" "$APK" --repo "$GITHUB_REPOSITORY" --title "PharmaL ${TAG#v}" --notes \
+            "For Android 7 and later. Download **$APK**, open it, and allow your browser to install apps when Android asks. The pharmacies and prices in it are made up."
