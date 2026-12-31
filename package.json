@@ -1,0 +1,48 @@
+{
+  "name": "pharmal",
+  "description": "Find out which pharmacy near you has a medicine, and what it costs there.",
+  "homepage": "https://aris-artates.github.io/pharmal/",
+  "repository": "github:Aris-Artates/pharmal",
+  "contributors": [
+    "Aris-Artates (https://github.com/Aris-Artates)",
+    "f1shest <chienlie20xx@gmail.com> (https://github.com/f1shest)"
+  ],
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24.3"
+  },
+  "scripts": {
+    "dev": "concurrently --kill-others-on-fail --names db,api,web,app,ready --prefix-colors gray,magenta,green,cyan,white npm:dev:db npm:dev:api npm:dev:web npm:dev:app \"node scripts/ready.ts\"",
+    "dev:db": "npm run dev -w @pharmal/db",
+    "dev:api": "npm run dev -w @pharmal/api",
+    "dev:web": "npm run dev -w @pharmal/web",
+    "dev:app": "npm run dev -w @pharmal/mobile",
+    "db:reset": "npm run reset -w @pharmal/db",
+    "site:build": "node scripts/build-site.ts",
+    "site:serve": "node scripts/serve-site.ts",
+    "test": "vitest run",
+    "test:e2e": "playwright test --config e2e",
+    "typecheck": "tsc && npm run typecheck --workspaces --if-present",
+    "lint": "oxlint",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@expo-google-fonts/atkinson-hyperlegible-next": "^0.4.1",
+    "@pharmal/contracts": "*",
+    "@pharmal/sample": "*",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "concurrently": "^10.1.0",
+    "oxlint": "^1.100.0",
+    "prettier": "^3.10.3",
+    "sharp": "^0.35.6",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

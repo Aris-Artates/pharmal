@@ -1,0 +1,30 @@
+node_modules/
+dist/
+*.tsbuildinfo
+*.log
+.DS_Store
+
+# local database and secrets
+/packages/db/.data/
+.env
+.env.*
+!.env.example
+
+# Next.js
+.next/
+/apps/web/out/
+next-env.d.ts
+
+# Expo
+.expo/
+expo-env.d.ts
+/apps/mobile/ios/
+/apps/mobile/android/
+
+# the public demo, made by npm run site:build
+/site/
+/e2e/results/
+/scripts/film/parts/
+
+# private notes and local tools
+.local/
