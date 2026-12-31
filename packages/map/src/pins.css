@@ -1,0 +1,63 @@
+.pharmal-pin {
+  border: 0;
+  border-radius: 9px;
+  padding: 6px 10px;
+  background: #0a6b4a;
+  color: #fff;
+  font:
+    700 15px/20px 'AtkinsonHyperlegibleNext_700Bold',
+    'Atkinson Hyperlegible Next Variable',
+    'PharmaL Peso',
+    system-ui,
+    sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgb(18 33 28 / 0.35);
+}
+/* The point under the label. Its tip is the place itself. */
+.pharmal-pin::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: calc(50% - 6px);
+  border: 6px solid transparent;
+  border-bottom: 0;
+  border-top: 7px solid #0a6b4a;
+}
+.pharmal-pin[aria-pressed='true'] {
+  z-index: 2;
+  background: #ffc83d;
+  color: #12211c;
+}
+.pharmal-pin[aria-pressed='true']::after {
+  border-top-color: #ffc83d;
+}
+.pharmal-pin:focus-visible {
+  outline: 3px solid #12211c;
+  outline-offset: 2px;
+}
+
+.pharmal-here {
+  width: 18px;
+  height: 18px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #1b63d8;
+  box-shadow: 0 0 0 7px rgb(27 99 216 / 0.2);
+}
+
+/* The tip of the drawing is a little above the bottom of its box. */
+.pharmal-placeable {
+  height: 46px;
+  cursor: grab;
+  filter: drop-shadow(0 2px 3px rgb(18 33 28 / 0.35));
+}
+
+/* MapLibre's own controls, in PharmaL's colours. */
+.maplibregl-map {
+  font-family: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+}
+.maplibregl-ctrl-group button {
+  width: 40px;
+  height: 40px;
+}
