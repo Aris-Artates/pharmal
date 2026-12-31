@@ -1,0 +1,24 @@
+{
+  "name": "@pharmal/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/tables.ts",
+    "./local": "./src/local/database.ts"
+  },
+  "scripts": {
+    "dev": "node src/local/serve.ts",
+    "reset": "node src/local/reset.ts",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "@pharmal/sample": "*",
+    "drizzle-orm": "^0.45.4"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.17",
+    "@electric-sql/pglite-postgis": "0.2.17",
+    "@electric-sql/pglite-socket": "0.2.20"
+  }
+}
