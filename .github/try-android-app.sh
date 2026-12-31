@@ -55,8 +55,11 @@ if adb shell dumpsys window "$app" | grep 'apr=.*LIGHT_STATUS_BARS'; then
 fi
 
 # A link to a medicine opens in the app.
-adb shell am start -W -a android.intent.action.VIEW -d pharmal://medicine/paracetamol-500-mg-tablet "$app"
-expect '7 pharmacies have it near Manila'
+open_medicine() {
+  adb shell am start -W -a android.intent.action.VIEW -d pharmal://medicine/paracetamol-500-mg-tablet "$app"
+  expect '7 pharmacies have it near Manila'
+}
+open_medicine
 picture 2-pharmacies
 
 tap Filters
@@ -67,9 +70,21 @@ picture 3-filters
 tap 'Show 6 pharmacies'
 expect '6 pharmacies have it near Manila'
 
-tap Map
-expect 'Zoom in' # the map's own button, so its page inside the app is running
-sleep 10
+open_map() {
+  tap Map
+  expect 'Zoom in' # the map's own button, so its page inside the app is running
+  sleep 10 # for the streets
+}
+open_map
+
+# On a fresh emulator Google Play services updates itself, and Android then closes the apps that use it.
+adb logcat -d > screenshots/log.txt
+if grep "Killing .*$app.* in dying proc com.google.android.gms" screenshots/log.txt; then
+  echo 'Google Play services closed the app, so the map gets another go'
+  open_medicine
+  open_map
+fi
+expect 'Zoom in' # still there, so nothing else closed the app
 picture 4-map
 
 adb logcat -d > screenshots/log.txt
